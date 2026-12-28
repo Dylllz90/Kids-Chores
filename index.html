@@ -46,15 +46,21 @@
 </head>
 <body class="text-slate-800 pb-20 md:pb-12">
 
-  <!-- Top Header & Prominent Parent Mode Button -->
+  <!-- Top Header & Parent Mode + Sync Status -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
           <i data-lucide="rocket" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">Home Missions</h1>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">Home Missions</h1>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="syncStatusText">Local Only</span>
+            </span>
+          </div>
           <p id="modeSubtitle" class="text-xs font-semibold text-slate-500">Kid Mode</p>
         </div>
       </div>
@@ -81,12 +87,18 @@
           </div>
           <div>
             <p class="font-extrabold text-sm sm:text-base">Parent Mode Unlocked</p>
-            <p class="text-xs text-indigo-100">Deduct points, approve chores, give bonuses, or manage lists.</p>
+            <p class="text-xs text-indigo-100">Deduct points, approve chores, manage PIN, backup/restore, or sync cloud.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button onclick="openChangePinModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
             Change PIN
+          </button>
+          <button onclick="openBackupModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+            Backup &amp; Restore
+          </button>
+          <button onclick="openCloudSyncModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+            Cloud Sync
           </button>
           <button onclick="lockParentMode()" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
             Lock Parent Mode
@@ -109,7 +121,6 @@
             </div>
           </div>
 
-          <!-- Child + Amount Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="text-xs font-bold text-rose-900 block mb-1">Select Child</label>
@@ -127,7 +138,6 @@
             </div>
           </div>
 
-          <!-- Quick Reasons Chips -->
           <div>
             <label class="text-xs font-bold text-rose-900 block mb-1.5">Quick Reason</label>
             <div class="flex flex-wrap gap-1.5">
@@ -138,7 +148,6 @@
             </div>
           </div>
 
-          <!-- Custom Reason & Submit -->
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text" id="deductReasonInput" placeholder="Type custom reason (e.g., Forgot homework)"
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
@@ -183,6 +192,28 @@
         </div>
       </div>
 
+      <!-- Parent Utilities Strip (PIN, Backup/Restore, Cloud Sync) -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Parent Tools &amp; Data</p>
+          <p id="lastSyncedSummary" class="text-xs font-semibold text-slate-600">Last synced: Never (Local only)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openChangePinModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change PIN
+          </button>
+          <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> Backup / Restore
+          </button>
+          <button onclick="openCloudSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Cloud Sync
+          </button>
+          <button id="quickSyncBtn" onclick="syncNow()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+          </button>
+        </div>
+      </div>
+
       <!-- Pending Approvals Box (Parent Mode) -->
       <div id="parentPendingBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center gap-2 text-amber-900 font-black text-base">
@@ -194,7 +225,7 @@
     </section>
 
     <!-- ============================================================
-         KIDS DASHBOARD CARDS (Avatar, Name & Points Balance)
+         KIDS DASHBOARD CARDS
          ============================================================ -->
     <section class="space-y-3">
       <div class="flex items-center justify-between">
@@ -203,14 +234,11 @@
           <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Kid
         </button>
       </div>
-
-      <div id="kidsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="kidsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- ============================================================
-         MAIN TABS (Chores, Rewards Store, Activity Log)
+         MAIN TABS
          ============================================================ -->
     <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl">
       <button onclick="switchTab('chores')" id="tabBtn-chores" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-indigo-700 shadow-sm">
@@ -238,7 +266,6 @@
           <i data-lucide="plus" class="w-4 h-4"></i> Add Chore
         </button>
       </div>
-
       <div id="choresList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
@@ -253,7 +280,6 @@
           <i data-lucide="plus" class="w-4 h-4"></i> Add Reward
         </button>
       </div>
-
       <div id="rewardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
@@ -273,15 +299,13 @@
           </button>
         </div>
       </div>
-
       <div id="logList" class="bg-white rounded-3xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-sm"></div>
     </section>
 
   </main>
 
-  <!-- Footer Tip -->
   <footer class="max-w-4xl mx-auto px-4 mt-10 text-center text-xs text-slate-400">
-    <p>All data is saved automatically on this device. • Default Parent Mode PIN: <strong class="font-mono text-slate-600">1234</strong></p>
+    <p>Works offline on GitHub Pages with localStorage fallback. • Default Parent Mode PIN: <strong class="font-mono text-slate-600">1234</strong></p>
   </footer>
 
   <!-- Toast Notification -->
@@ -312,15 +336,143 @@
     </div>
   </div>
 
-  <!-- MODAL: Change PIN -->
+  <!-- MODAL: Change Parent Mode PIN (with current PIN check + confirm) -->
   <div id="changePinModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl animate-pop space-y-4">
-      <h3 class="text-lg font-black text-slate-900 text-center">Change Parent PIN</h3>
-      <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" placeholder="New PIN (4-6 digits)"
-        class="w-full text-center tracking-[0.3em] text-xl font-bold py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none">
-      <div class="grid grid-cols-2 gap-2.5">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Change Parent PIN</h3>
+        <button onclick="closeModal('changePinModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Current PIN</label>
+          <input type="password" id="currentPinInput" maxlength="6" inputmode="numeric" placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">New PIN (4–6 digits)</label>
+          <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Confirm New PIN</label>
+          <input type="password" id="confirmPinInput" maxlength="6" inputmode="numeric" placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <p id="changePinError" class="text-xs font-bold text-rose-600 hidden"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button onclick="closeModal('changePinModal')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
-        <button onclick="saveNewPin()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Save PIN</button>
+        <button onclick="saveNewPin()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup & Restore JSON -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl animate-pop space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Backup &amp; Restore JSON</h3>
+          <p class="text-xs text-slate-500">Export a backup file or restore from a JSON file / pasted JSON.</p>
+        </div>
+        <button onclick="closeModal('backupModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="downloadBackupJson()" class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Download .json
+        </button>
+        <button onclick="copyBackupJson()" class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copy JSON
+        </button>
+        <label class="flex-1 min-w-[140px] cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold transition">
+          <i data-lucide="upload" class="w-4 h-4"></i> Import .json File
+          <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="handleBackupFileSelected(event)">
+        </label>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-600 block">Backup / Restore JSON Payload</label>
+        <textarea id="backupJsonTextarea" rows="8" placeholder="Paste backup JSON here to restore..."
+          class="w-full p-3 rounded-2xl border border-slate-300 font-mono text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <p id="backupError" class="text-xs font-bold text-rose-600 hidden"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5">
+        <button onclick="closeModal('backupModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Close</button>
+        <button onclick="restoreFromTextarea()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">Restore JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cloud Data Sync (Firebase Realtime Database REST) -->
+  <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl animate-pop space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Cloud Data Sync (Firebase)</h3>
+          <p class="text-xs text-slate-500">Sync across devices using a Firebase Realtime Database URL &amp; Family Sync Code.</p>
+        </div>
+        <button onclick="closeModal('cloudSyncModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 space-y-1">
+        <p class="font-bold text-slate-800">How it works (zero build required on GitHub Pages):</p>
+        <p>1. Paste your Firebase Realtime Database URL (e.g. <span class="font-mono">https://your-project-default-rtdb.firebaseio.com</span>).</p>
+        <p>2. Enter a <strong>Family Sync Code / Room ID</strong> (e.g. <span class="font-mono">family-home-missions</span>) and optional Database Secret / Auth token if rules require it.</p>
+        <p>3. Without config, Home Missions automatically uses <strong>localStorage</strong>.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">Firebase Database URL (or SDK config JSON)</label>
+          <input type="text" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600 block mb-1">Family Sync Code / Room ID</label>
+            <input type="text" id="cloudRoomIdInput" placeholder="e.g., smith-family-2026"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600 block mb-1">Auth / Secret Key (optional)</label>
+            <input type="password" id="cloudAuthInput" placeholder="Leave blank if open/test rules"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="cloudAutoSyncCheckbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+          Auto-push changes to cloud when updated
+        </label>
+        <p id="cloudModalError" class="text-xs font-bold text-rose-600 hidden"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button onclick="disableCloudSync()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+          Use Local Only
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveCloudConfigOnly()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            Save Config
+          </button>
+          <button onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+            Pull
+          </button>
+          <button onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Push
+          </button>
+          <button onclick="syncNow()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+            Sync Now
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -392,13 +544,15 @@
 
   <script>
     // ==========================================
-    // 1. STATE & LOCAL STORAGE
+    // 1. STATE, STORAGE & CLOUD CONFIG
     // ==========================================
-    const STORAGE_KEY = 'home_missions_en_v1';
+    const STORAGE_KEY = 'home_missions_en_v2';
+    const CLOUD_CONFIG_KEY = 'home_missions_cloud_cfg_v1';
     const AVATARS = ['👦', '👧', '🧒', '🦸‍♂️', '🦸‍♀️', '🐱', '🐼', '🦁', '🚀', '⚽'];
 
     const DEFAULT_STATE = {
       pin: '1234',
+      updatedAt: 0,
       activeChildId: 'k1',
       children: [
         { id: 'k1', name: 'Leo', avatar: '👦', points: 40 },
@@ -418,48 +572,98 @@
         { id: 'r3', title: 'Pick Dinner Menu', icon: '🍕', points: 40 },
         { id: 'r4', title: 'Stay Up 30 min Later', icon: '🌙', points: 50 }
       ],
-      pending: [], // { id, childId, title, icon, points, timeStr }
+      pending: [],
       log: [
-        {
-          id: 'l_init1',
-          childId: 'k1',
-          childName: 'Leo',
-          type: 'chore',
-          title: 'Finish homework',
-          icon: '📚',
-          points: 15,
-          dateStr: 'Sample entry'
-        },
-        {
-          id: 'l_init2',
-          childId: 'k2',
-          childName: 'Maya',
-          type: 'penalty',
-          title: 'Penalty: Screen time overtime',
-          icon: '⚠️',
-          points: 10,
-          dateStr: 'Sample entry'
-        }
+        { id: 'l_init1', childId: 'k1', childName: 'Leo', type: 'chore', title: 'Finish homework', icon: '📚', points: 15, dateStr: 'Sample entry' },
+        { id: 'l_init2', childId: 'k2', childName: 'Maya', type: 'penalty', title: 'Penalty: Screen time overtime', icon: '⚠️', points: 10, dateStr: 'Sample entry' }
       ]
     };
 
+    const DEFAULT_CLOUD_CFG = {
+      enabled: false,
+      dbUrl: '',
+      roomId: '',
+      authToken: '',
+      autoSync: true,
+      lastSyncedAt: null,
+      status: 'local' // 'local' | 'synced' | 'syncing' | 'error'
+    };
+
     let state = loadState();
+    let cloudCfg = loadCloudCfg();
     let isParentMode = false;
     let editingChildId = null;
     let selectedAvatar = AVATARS[0];
+    let autoSyncTimer = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+        return sanitizeAppState({ ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) });
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
-    function saveState() {
+    function sanitizeAppState(candidate) {
+      if (!candidate || typeof candidate !== 'object') return null;
+      if (!Array.isArray(candidate.children) || candidate.children.length === 0) return null;
+      if (!Array.isArray(candidate.chores) || !Array.isArray(candidate.rewards)) return null;
+      const pin = String(candidate.pin || '1234');
+      if (!/^\d{4,6}$/.test(pin)) return null;
+      return {
+        pin,
+        updatedAt: Number(candidate.updatedAt) || Date.now(),
+        activeChildId: candidate.children.some(c => c.id === candidate.activeChildId)
+          ? candidate.activeChildId
+          : candidate.children[0].id,
+        children: candidate.children.map((c, i) => ({
+          id: String(c.id || 'k_' + i),
+          name: String(c.name || 'Kid'),
+          avatar: String(c.avatar || '👦'),
+          points: Math.max(0, Number(c.points) || 0)
+        })),
+        chores: candidate.chores.map((c, i) => ({
+          id: String(c.id || 'c_' + i),
+          title: String(c.title || 'Chore'),
+          icon: String(c.icon || '✨'),
+          points: Math.max(1, Number(c.points) || 5)
+        })),
+        rewards: candidate.rewards.map((r, i) => ({
+          id: String(r.id || 'r_' + i),
+          title: String(r.title || 'Reward'),
+          icon: String(r.icon || '🎁'),
+          points: Math.max(1, Number(r.points) || 10)
+        })),
+        pending: Array.isArray(candidate.pending) ? candidate.pending : [],
+        log: Array.isArray(candidate.log) ? candidate.log : []
+      };
+    }
+
+    function loadCloudCfg() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (!raw) return { ...DEFAULT_CLOUD_CFG };
+        return { ...DEFAULT_CLOUD_CFG, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_CLOUD_CFG };
+      }
+    }
+
+    function saveCloudCfg() {
+      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudCfg));
+    }
+
+    function saveState(options = { touchTimestamp: true, scheduleCloud: true }) {
+      if (options.touchTimestamp) state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (options.scheduleCloud && cloudCfg.enabled && cloudCfg.autoSync) {
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          pushToCloud(true);
+        }, 700);
+      }
     }
 
     function getActiveChild() {
@@ -474,13 +678,19 @@
       };
     }
 
+    function formatTimestamp(ms) {
+      if (!ms) return 'Never (Local only)';
+      const d = new Date(ms);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
     function pushLog(child, type, title, icon, points) {
       const { dateStr } = formatNow();
       state.log.unshift({
         id: 'l_' + Date.now() + Math.random().toString(36).slice(2, 6),
         childId: child.id,
         childName: child.name,
-        type, // 'chore' | 'bonus' | 'penalty' | 'reward'
+        type,
         title,
         icon,
         points,
@@ -490,9 +700,297 @@
     }
 
     // ==========================================
-    // 2. RENDERING
+    // 2. CLOUD SYNC (FIREBASE REALTIME DB REST)
+    // ==========================================
+    function parseCloudInputs() {
+      let dbUrl = document.getElementById('cloudDbUrlInput').value.trim();
+      const roomId = document.getElementById('cloudRoomIdInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      const authToken = document.getElementById('cloudAuthInput').value.trim();
+      const autoSync = document.getElementById('cloudAutoSyncCheckbox').checked;
+
+      // Allow pasting a Firebase SDK config JSON snippet and extracting databaseURL if present
+      if (dbUrl.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(dbUrl);
+          if (parsed.databaseURL) dbUrl = String(parsed.databaseURL).trim();
+        } catch (_) {}
+      }
+      dbUrl = dbUrl.replace(/\/+$/, '');
+      return { dbUrl, roomId, authToken, autoSync };
+    }
+
+    function buildCloudEndpoint(cfg = cloudCfg) {
+      if (!cfg.dbUrl || !cfg.roomId) return null;
+      const base = `${cfg.dbUrl}/home_missions/${encodeURIComponent(cfg.roomId)}.json`;
+      return cfg.authToken ? `${base}?auth=${encodeURIComponent(cfg.authToken)}` : base;
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      const badge = document.getElementById('syncStatusBadge');
+      const summary = document.getElementById('lastSyncedSummary');
+      const quickSyncBtn = document.getElementById('quickSyncBtn');
+
+      const hasCloud = Boolean(cloudCfg.enabled && cloudCfg.dbUrl && cloudCfg.roomId);
+      if (quickSyncBtn) {
+        quickSyncBtn.classList.toggle('hidden', !(isParentMode && hasCloud));
+      }
+
+      if (!hasCloud) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = 'Local Only';
+        summary.textContent = `Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)} • Local storage active`;
+        return;
+      }
+
+      if (cloudCfg.status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+        text.textContent = 'Syncing...';
+      } else if (cloudCfg.status === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        text.textContent = 'Sync Error (Local)';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = `Cloud: ${cloudCfg.roomId}`;
+      }
+      summary.textContent = `Room "${cloudCfg.roomId}" • Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)}`;
+    }
+
+    function openCloudSyncModal() {
+      document.getElementById('cloudDbUrlInput').value = cloudCfg.dbUrl || '';
+      document.getElementById('cloudRoomIdInput').value = cloudCfg.roomId || '';
+      document.getElementById('cloudAuthInput').value = cloudCfg.authToken || '';
+      document.getElementById('cloudAutoSyncCheckbox').checked = cloudCfg.autoSync !== false;
+      document.getElementById('cloudModalError').classList.add('hidden');
+      document.getElementById('cloudSyncModal').classList.remove('hidden');
+    }
+
+    function saveCloudConfigOnly() {
+      const { dbUrl, roomId, authToken, autoSync } = parseCloudInputs();
+      const err = document.getElementById('cloudModalError');
+      if (!dbUrl.startsWith('https://') || !roomId) {
+        err.textContent = 'Enter a valid https:// Firebase Realtime Database URL and a Family Sync Code.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      cloudCfg = { ...cloudCfg, enabled: true, dbUrl, roomId, authToken, autoSync, status: 'synced' };
+      saveCloudCfg();
+      updateSyncBadge();
+      closeModal('cloudSyncModal');
+      showToast('Cloud sync configuration saved!', '☁️', 'bg-indigo-600');
+    }
+
+    function disableCloudSync() {
+      cloudCfg = { ...DEFAULT_CLOUD_CFG, lastSyncedAt: cloudCfg.lastSyncedAt };
+      saveCloudCfg();
+      updateSyncBadge();
+      closeModal('cloudSyncModal');
+      showToast('Switched back to Local Only mode.', '💾', 'bg-slate-800');
+    }
+
+    async function pushToCloud(silent = false) {
+      const endpoint = buildCloudEndpoint(cloudCfg);
+      if (!endpoint) {
+        if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
+        return false;
+      }
+      cloudCfg.status = 'syncing';
+      updateSyncBadge();
+      try {
+        const payload = { ...state, updatedAt: state.updatedAt || Date.now() };
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cloudCfg.status = 'synced';
+        cloudCfg.lastSyncedAt = Date.now();
+        saveCloudCfg();
+        updateSyncBadge();
+        if (!silent) showToast('Pushed to Firebase cloud!', '☁️', 'bg-emerald-600');
+        return true;
+      } catch (e) {
+        cloudCfg.status = 'error';
+        saveCloudCfg();
+        updateSyncBadge();
+        if (!silent) showToast('Cloud push failed. Saved locally.', '⚠️', 'bg-rose-600');
+        return false;
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const endpoint = buildCloudEndpoint(cloudCfg);
+      if (!endpoint) {
+        if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
+        return null;
+      }
+      cloudCfg.status = 'syncing';
+      updateSyncBadge();
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        if (!remote) {
+          cloudCfg.status = 'synced';
+          cloudCfg.lastSyncedAt = Date.now();
+          saveCloudCfg();
+          updateSyncBadge();
+          if (!silent) showToast('Cloud room is empty. Push local data first.', 'ℹ️', 'bg-slate-800');
+          return null;
+        }
+        const validated = sanitizeAppState(remote);
+        if (!validated) throw new Error('Invalid cloud data');
+        state = validated;
+        saveState({ touchTimestamp: false, scheduleCloud: false });
+        cloudCfg.status = 'synced';
+        cloudCfg.lastSyncedAt = Date.now();
+        saveCloudCfg();
+        renderAll();
+        if (!silent) showToast('Pulled latest data from cloud!', '⬇️', 'bg-indigo-600');
+        return validated;
+      } catch (e) {
+        cloudCfg.status = 'error';
+        saveCloudCfg();
+        updateSyncBadge();
+        if (!silent) showToast('Cloud pull failed. Using local data.', '⚠️', 'bg-rose-600');
+        return null;
+      }
+    }
+
+    async function syncNow() {
+      const endpoint = buildCloudEndpoint(cloudCfg);
+      if (!endpoint) {
+        openCloudSyncModal();
+        return;
+      }
+      cloudCfg.status = 'syncing';
+      updateSyncBadge();
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remoteRaw = await res.json();
+        const remote = remoteRaw ? sanitizeAppState(remoteRaw) : null;
+
+        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = remote;
+          saveState({ touchTimestamp: false, scheduleCloud: false });
+          cloudCfg.status = 'synced';
+          cloudCfg.lastSyncedAt = Date.now();
+          saveCloudCfg();
+          renderAll();
+          showToast('Synced: pulled newer cloud data!', '🔄', 'bg-indigo-600');
+        } else {
+          await pushToCloud(true);
+          showToast('Synced: pushed local data to cloud!', '🔄', 'bg-emerald-600');
+        }
+      } catch (e) {
+        cloudCfg.status = 'error';
+        saveCloudCfg();
+        updateSyncBadge();
+        showToast('Sync failed. Local data is safe.', '⚠️', 'bg-rose-600');
+      }
+    }
+
+    // ==========================================
+    // 3. BACKUP & RESTORE JSON
+    // ==========================================
+    function openBackupModal() {
+      document.getElementById('backupJsonTextarea').value = JSON.stringify(state, null, 2);
+      document.getElementById('backupError').classList.add('hidden');
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function downloadBackupJson() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `home-missions-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup .json downloaded!', '📥', 'bg-indigo-600');
+    }
+
+    function copyBackupJson() {
+      const text = JSON.stringify(state, null, 2);
+      document.getElementById('backupJsonTextarea').value = text;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Backup JSON copied!', '📋', 'bg-slate-900');
+      } catch (e) {
+        showToast('Copy failed. Select text manually.', '⚠️', 'bg-rose-600');
+      }
+      ta.remove();
+    }
+
+    function handleBackupFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('backupJsonTextarea').value = String(reader.result || '');
+        document.getElementById('backupError').classList.add('hidden');
+        showToast(`Loaded ${file.name}. Click Restore JSON to apply.`, '📄', 'bg-indigo-600');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function restoreFromTextarea() {
+      const raw = document.getElementById('backupJsonTextarea').value.trim();
+      const err = document.getElementById('backupError');
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        err.textContent = 'Invalid JSON syntax. Please check the pasted text or file.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const validated = sanitizeAppState(parsed);
+      if (!validated) {
+        err.textContent = 'JSON is missing required fields (children, chores, rewards, or valid 4-6 digit PIN).';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      openConfirm(
+        '♻️',
+        'Restore Backup?',
+        `Replace current data with ${validated.children.length} kid(s), ${validated.chores.length} chore(s), and ${validated.rewards.length} reward(s)?`,
+        'Restore Now',
+        'bg-emerald-600 hover:bg-emerald-700',
+        () => {
+          state = { ...validated, updatedAt: Date.now() };
+          saveState({ touchTimestamp: false, scheduleCloud: true });
+          closeModal('backupModal');
+          renderAll();
+          showToast('Backup restored!', '✅', 'bg-emerald-600');
+        }
+      );
+    }
+
+    // ==========================================
+    // 4. RENDERING
     // ==========================================
     function renderAll() {
+      updateSyncBadge();
       renderParentModeUI();
       renderKidsGrid();
       renderChildSelects();
@@ -541,7 +1039,7 @@
         card.id = `kid-card-${child.id}`;
         card.onclick = () => {
           state.activeChildId = child.id;
-          saveState();
+          saveState({ touchTimestamp: false, scheduleCloud: false });
           renderAll();
         };
         card.className = `cursor-pointer rounded-3xl p-4 border-2 transition-all flex items-center justify-between gap-3 ${
@@ -552,9 +1050,7 @@
 
         card.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-2xl ${isActive ? 'bg-white/20' : 'bg-slate-100'} flex items-center justify-center text-2xl shrink-0">
-              ${child.avatar}
-            </div>
+            <div class="w-12 h-12 rounded-2xl ${isActive ? 'bg-white/20' : 'bg-slate-100'} flex items-center justify-center text-2xl shrink-0">${child.avatar}</div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <p class="font-black text-base truncate">${child.name}</p>
@@ -572,7 +1068,6 @@
               <p class="text-xs ${isActive ? 'text-indigo-100' : 'text-slate-400'} font-semibold">${isActive ? 'Selected' : 'Tap to switch'}</p>
             </div>
           </div>
-
           <div class="text-right shrink-0">
             <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-2xl font-black text-lg tabular-nums ${
               isActive ? 'bg-white text-indigo-700' : 'bg-amber-50 text-amber-700'
@@ -777,36 +1272,24 @@
               <p class="text-xs text-slate-400 font-medium">${item.childName} • ${item.dateStr}</p>
             </div>
           </div>
-          <span class="shrink-0 px-3 py-1 rounded-xl text-xs sm:text-sm font-black tabular-nums ${badgeStyle}">
-            ${sign}${item.points} pts
-          </span>
+          <span class="shrink-0 px-3 py-1 rounded-xl text-xs sm:text-sm font-black tabular-nums ${badgeStyle}">${sign}${item.points} pts</span>
         `;
         container.appendChild(row);
       });
     }
 
     // ==========================================
-    // 3. DEDUCT POINTS, BONUS, CHORES & REWARDS
+    // 5. DEDUCT POINTS, BONUS, CHORES & REWARDS
     // ==========================================
-    function setDeductAmount(val) {
-      document.getElementById('deductAmountInput').value = val;
-    }
-
-    function setDeductReason(text) {
-      document.getElementById('deductReasonInput').value = text;
-    }
+    function setDeductAmount(val) { document.getElementById('deductAmountInput').value = val; }
+    function setDeductReason(text) { document.getElementById('deductReasonInput').value = text; }
 
     function executeDeductPoints() {
       if (!isParentMode) return;
-      const childId = document.getElementById('deductChildSelect').value;
-      const child = state.children.find(c => c.id === childId);
+      const child = state.children.find(c => c.id === document.getElementById('deductChildSelect').value);
       const amount = parseInt(document.getElementById('deductAmountInput').value, 10);
       const reason = document.getElementById('deductReasonInput').value.trim() || 'Penalty';
-
-      if (!child || !amount || amount < 1) {
-        showToast('Enter a valid point amount.', '⚠️', 'bg-rose-600');
-        return;
-      }
+      if (!child || !amount || amount < 1) return showToast('Enter a valid point amount.', '⚠️', 'bg-rose-600');
 
       child.points = Math.max(0, child.points - amount);
       pushLog(child, 'penalty', `Penalty: ${reason}`, '⚠️', amount);
@@ -825,15 +1308,10 @@
 
     function executeBonusPoints() {
       if (!isParentMode) return;
-      const childId = document.getElementById('bonusChildSelect').value;
-      const child = state.children.find(c => c.id === childId);
+      const child = state.children.find(c => c.id === document.getElementById('bonusChildSelect').value);
       const amount = parseInt(document.getElementById('bonusAmountInput').value, 10);
       const reason = document.getElementById('bonusReasonInput').value.trim() || 'Great behavior!';
-
-      if (!child || !amount || amount < 1) {
-        showToast('Enter a valid bonus amount.', '⚠️', 'bg-rose-600');
-        return;
-      }
+      if (!child || !amount || amount < 1) return showToast('Enter a valid bonus amount.', '⚠️', 'bg-rose-600');
 
       child.points += amount;
       pushLog(child, 'bonus', `Bonus: ${reason}`, '✨', amount);
@@ -858,14 +1336,7 @@
         showToast(`+${chore.points} pts awarded to ${active.name}!`, '⭐', 'bg-emerald-600');
       } else {
         const { timeStr } = formatNow();
-        state.pending.unshift({
-          id: 'p_' + Date.now(),
-          childId: active.id,
-          title: chore.title,
-          icon: chore.icon,
-          points: chore.points,
-          timeStr
-        });
+        state.pending.unshift({ id: 'p_' + Date.now(), childId: active.id, title: chore.title, icon: chore.icon, points: chore.points, timeStr });
         saveState();
         renderAll();
         showToast('Sent for parent approval!', '🕒', 'bg-indigo-600');
@@ -899,36 +1370,25 @@
       const r = state.rewards.find(x => x.id === rewardId);
       const active = getActiveChild();
       if (!r || !active || active.points < r.points) return;
-
-      openConfirm(
-        r.icon,
-        'Redeem Reward?',
-        `Use ${r.points} pts from ${active.name} to redeem "${r.title}"?`,
-        'Redeem',
-        'bg-amber-500 hover:bg-amber-600',
-        () => {
-          active.points -= r.points;
-          pushLog(active, 'reward', `Redeemed: ${r.title}`, r.icon, r.points);
-          saveState();
-          renderAll();
-          fireConfetti();
-          showToast(`${active.name} redeemed ${r.title}!`, '🎁', 'bg-amber-600');
-        }
-      );
+      openConfirm(r.icon, 'Redeem Reward?', `Use ${r.points} pts from ${active.name} to redeem "${r.title}"?`, 'Redeem', 'bg-amber-500 hover:bg-amber-600', () => {
+        active.points -= r.points;
+        pushLog(active, 'reward', `Redeemed: ${r.title}`, r.icon, r.points);
+        saveState();
+        renderAll();
+        fireConfetti();
+        showToast(`${active.name} redeemed ${r.title}!`, '🎁', 'bg-amber-600');
+      });
     }
 
     // ==========================================
-    // 4. PARENT MODE & PIN
+    // 6. PARENT MODE & VERIFIED PIN CHANGE
     // ==========================================
     function handleParentModeClick() {
-      if (isParentMode) {
-        lockParentMode();
-      } else {
-        document.getElementById('pinInput').value = '';
-        document.getElementById('pinError').classList.add('hidden');
-        document.getElementById('pinModal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('pinInput').focus(), 100);
-      }
+      if (isParentMode) return lockParentMode();
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
     }
 
     function verifyPin() {
@@ -958,34 +1418,49 @@
     }
 
     function openChangePinModal() {
+      document.getElementById('currentPinInput').value = '';
       document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmPinInput').value = '';
+      document.getElementById('changePinError').classList.add('hidden');
       document.getElementById('changePinModal').classList.remove('hidden');
     }
 
     function saveNewPin() {
-      const val = document.getElementById('newPinInput').value.trim();
-      if (val.length < 4) {
-        showToast('PIN must be at least 4 digits.', '⚠️', 'bg-rose-600');
+      const currentPin = document.getElementById('currentPinInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      const confirmPin = document.getElementById('confirmPinInput').value.trim();
+      const err = document.getElementById('changePinError');
+
+      if (currentPin !== state.pin) {
+        err.textContent = 'Current PIN is incorrect.';
+        err.classList.remove('hidden');
         return;
       }
-      state.pin = val;
-      saveState();
+      if (!/^\d{4,6}$/.test(newPin)) {
+        err.textContent = 'New PIN must be 4 to 6 digits.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        err.textContent = 'New PIN and confirmation do not match.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      state.pin = newPin;
+      saveState({ touchTimestamp: true, scheduleCloud: true });
       closeModal('changePinModal');
-      showToast('Parent PIN updated!', '✅', 'bg-indigo-600');
+      showToast('Parent PIN updated & saved!', '🔑', 'bg-indigo-600');
     }
 
     // ==========================================
-    // 5. CRUD FOR KIDS, CHORES & REWARDS
+    // 7. CRUD FOR KIDS, CHORES & REWARDS
     // ==========================================
     function switchTab(tab) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
-
-      const activeStyles = {
-        chores: 'bg-white text-indigo-700 shadow-sm',
-        rewards: 'bg-white text-amber-700 shadow-sm',
-        log: 'bg-white text-slate-900 shadow-sm'
-      };
+      const activeStyles = { chores: 'bg-white text-indigo-700 shadow-sm', rewards: 'bg-white text-amber-700 shadow-sm', log: 'bg-white text-slate-900 shadow-sm' };
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:bg-white/60';
       });
@@ -1020,9 +1495,7 @@
         b.type = 'button';
         b.textContent = emoji;
         b.onclick = () => { selectedAvatar = emoji; renderAvatarPicker(); };
-        b.className = `w-10 h-10 rounded-xl text-xl flex items-center justify-center border-2 transition ${
-          selectedAvatar === emoji ? 'border-indigo-500 bg-indigo-50 scale-110' : 'border-slate-200 hover:bg-slate-50'
-        }`;
+        b.className = `w-10 h-10 rounded-xl text-xl flex items-center justify-center border-2 transition ${selectedAvatar === emoji ? 'border-indigo-500 bg-indigo-50 scale-110' : 'border-slate-200 hover:bg-slate-50'}`;
         box.appendChild(b);
       });
     }
@@ -1030,13 +1503,9 @@
     function saveChild() {
       const name = document.getElementById('childNameInput').value.trim();
       if (!name) return showToast('Please enter a name.', '⚠️', 'bg-rose-600');
-
       if (editingChildId) {
         const child = state.children.find(c => c.id === editingChildId);
-        if (child) {
-          child.name = name;
-          child.avatar = selectedAvatar;
-        }
+        if (child) { child.name = name; child.avatar = selectedAvatar; }
       } else {
         const newId = 'k_' + Date.now();
         state.children.push({ id: newId, name, avatar: selectedAvatar, points: 0 });
@@ -1091,20 +1560,12 @@
       const title = document.getElementById('itemTitleInput').value.trim();
       const icon = document.getElementById('itemIconInput').value.trim() || '⭐';
       const points = parseInt(document.getElementById('itemPointsInput').value, 10);
-
-      if (!title || !points || points < 1) {
-        showToast('Enter a valid title and points.', '⚠️', 'bg-rose-600');
-        return;
-      }
+      if (!title || !points || points < 1) return showToast('Enter a valid title and points.', '⚠️', 'bg-rose-600');
 
       const list = type === 'chore' ? state.chores : state.rewards;
       if (editId) {
         const existing = list.find(x => x.id === editId);
-        if (existing) {
-          existing.title = title;
-          existing.icon = icon;
-          existing.points = points;
-        }
+        if (existing) { existing.title = title; existing.icon = icon; existing.points = points; }
       } else {
         list.push({ id: type[0] + '_' + Date.now(), title, icon, points });
       }
@@ -1134,11 +1595,9 @@
     }
 
     // ==========================================
-    // 6. HELPERS
+    // 8. HELPERS & INITIALIZATION
     // ==========================================
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function openConfirm(icon, title, message, btnText, btnColor, onConfirm) {
       document.getElementById('confirmIcon').textContent = icon;
@@ -1147,10 +1606,7 @@
       const btn = document.getElementById('confirmActionBtn');
       btn.textContent = btnText;
       btn.className = `py-2.5 rounded-xl text-white font-bold text-sm shadow-sm ${btnColor}`;
-      btn.onclick = () => {
-        closeModal('confirmModal');
-        onConfirm();
-      };
+      btn.onclick = () => { closeModal('confirmModal'); onConfirm(); };
       document.getElementById('confirmModal').classList.remove('hidden');
     }
 
@@ -1161,10 +1617,8 @@
       document.getElementById('toastMessage').textContent = message;
       document.getElementById('toastIcon').textContent = icon;
       inner.className = `px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 text-white whitespace-nowrap ${bgClass}`;
-
       toast.classList.remove('opacity-0', 'translate-y-4');
       toast.classList.add('opacity-100', 'translate-y-0');
-
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
@@ -1173,12 +1627,13 @@
     }
 
     function fireConfetti() {
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
-      }
+      if (typeof confetti === 'function') confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
     }
 
     renderAll();
+    if (cloudCfg.enabled && cloudCfg.dbUrl && cloudCfg.roomId) {
+      pullFromCloud(true);
+    }
   </script>
 </body>
 </html>
