@@ -48,6 +48,13 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4f46e5">
 </head>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 <body class="text-slate-800 pb-20 md:pb-12">
 
   <!-- Top Header & Parent Mode + Sync Status -->
