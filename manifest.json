@@ -1,0 +1,23 @@
+{
+  "name": "Home Missions",
+  "short_name": "Home Missions",
+  "start_url": "/Kids-Chores/",
+  "scope": "/Kids-Chores/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
