@@ -1173,24 +1173,75 @@
   { id: 'outdoor', label: 'Balkoni / Luar', icon: '🌿' }
 ];
 
-const CATEGORIES = [
-  { id: 'all', label: 'Semua Kategori', tone: 'neutral' },
-  { id: 'daily_routine', label: 'Rutin Harian', tone: 'blue' },
-  { id: 'cleaning', label: 'Mengemas', tone: 'green' },
-  { id: 'responsibility', label: 'Tanggungjawab', tone: 'indigo' },
-  { id: 'bonus', label: 'Misi Ekstra', tone: 'amber' },
-  { id: 'consequence', label: 'Consequence', tone: 'red' },
-  { id: 'repair', label: 'Misi Pemulihan', tone: 'orange' }
+const DEFAULT_CATEGORIES = [
+  { id: 'all', label: 'Semua Kategori', badge: 'bg-slate-100 text-slate-700', locked: true },
+  { id: 'daily_routine', label: 'Rutin Harian', badge: 'bg-sky-100 text-sky-800' },
+  { id: 'cleaning', label: 'Mengemas', badge: 'bg-emerald-100 text-emerald-800' },
+  { id: 'responsibility', label: 'Tanggungjawab', badge: 'bg-indigo-100 text-indigo-800' },
+  { id: 'bonus', label: 'Misi Ekstra', badge: 'bg-amber-100 text-amber-800' },
+  { id: 'consequence', label: 'Consequence', badge: 'bg-rose-100 text-rose-800' },
+  { id: 'repair', label: 'Misi Pemulihan', badge: 'bg-orange-100 text-orange-800' }
 ];
 
-const CATEGORY_BADGES = {
-  daily_routine: 'bg-sky-100 text-sky-800',
-  cleaning: 'bg-emerald-100 text-emerald-800',
-  responsibility: 'bg-indigo-100 text-indigo-800',
-  bonus: 'bg-amber-100 text-amber-800',
-  consequence: 'bg-rose-100 text-rose-800',
-  repair: 'bg-orange-100 text-orange-800'
-};
+const BADGE_PRESETS = [
+  { label: 'Biru', value: 'bg-sky-100 text-sky-800' },
+  { label: 'Hijau', value: 'bg-emerald-100 text-emerald-800' },
+  { label: 'Indigo', value: 'bg-indigo-100 text-indigo-800' },
+  { label: 'Kuning', value: 'bg-amber-100 text-amber-800' },
+  { label: 'Merah', value: 'bg-rose-100 text-rose-800' },
+  { label: 'Oren', value: 'bg-orange-100 text-orange-800' }
+];
+
+function getCategories() {
+  if (!Array.isArray(state.categories) || state.categories.length === 0) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('homeMissions_categories') || 'null');
+      state.categories = Array.isArray(saved) && saved.length ? saved : structuredClone(DEFAULT_CATEGORIES);
+    } catch (_) {
+      state.categories = structuredClone(DEFAULT_CATEGORIES);
+    }
+  }
+  return state.categories;
+}
+
+function saveCategoriesState() {
+  if (typeof saveState === 'function') saveState();
+  try {
+    localStorage.setItem('homeMissions_categories', JSON.stringify(state.categories));
+  } catch (_) {}
+}
+
+function addCategory(label, badge = 'bg-sky-100 text-sky-800') {
+  const clean = (label || '').trim();
+  if (!clean) return;
+  const id = clean.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36);
+  getCategories().push({ id, label: clean, badge });
+  saveCategoriesState();
+  renderChores();
+}
+
+function renameCategory(id, newLabel, newBadge) {
+  const cat = getCategories().find(c => c.id === id && !c.locked);
+  if (!cat) return;
+  if (newLabel?.trim()) cat.label = newLabel.trim();
+  if (newBadge) cat.badge = newBadge;
+  saveCategoriesState();
+  renderChores();
+}
+
+function deleteCategory(id) {
+  const cats = getCategories();
+  const target = cats.find(c => c.id === id && !c.locked);
+  if (!target) return;
+  state.categories = cats.filter(c => c.id !== id);
+  if (filterState.category === id) filterState.category = 'all';
+  (state.chores || []).forEach(ch => {
+    if (ch.category === id) ch.category = 'daily_routine';
+  });
+  saveCategoriesState();
+  renderChores();
+}
+
 
 const filterState = { room: 'all', category: 'all', childId: 'all' };
 
@@ -1199,15 +1250,19 @@ function getRoomMeta(roomId) {
 }
 
 function getCategoryMeta(categoryId) {
-  return CATEGORIES.find(c => c.id === categoryId) || { id: categoryId, label: categoryId, tone: 'neutral' };
+  return getCategories().find(c => c.id === categoryId) || { id: categoryId, label: categoryId, badge: 'bg-slate-100 text-slate-700' };
 }
+
 
 function normalizeChore(chore) {
   const isDeduction = Number(chore.points || 0) < 0 || chore.type === 'deduction';
+const cats = getCategories();
+
+
   return {
     ...chore,
     room: ROOMS.some(r => r.id === chore.room && r.id !== 'all') ? chore.room : 'living_room',
-    category: CATEGORIES.some(c => c.id === chore.category && c.id !== 'all')
+    category: cats.some(c => c.id === chore.category && c.id !== 'all')
       ? chore.category
       : (isDeduction ? 'consequence' : 'daily_routine'),
     type: isDeduction ? 'deduction' : (chore.type || 'mission')
@@ -1264,7 +1319,7 @@ function renderCategorisationControls() {
   }
 
   if (categoryChips) {
-    categoryChips.innerHTML = CATEGORIES.map(c => `
+    categoryChips.innerHTML = getCategories().map(c => `
       <button type="button" data-category="${c.id}"
         class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${filterState.category === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
         ${c.label}
@@ -1280,7 +1335,7 @@ function renderCategorisationControls() {
   }
 
   const selectableRooms = ROOMS.filter(r => r.id !== 'all');
-  const selectableCategories = CATEGORIES.filter(c => c.id !== 'all');
+  const selectableCategories = getCategories().filter(c => c.id !== 'all');
 
   if (roomSelect) {
     roomSelect.innerHTML = selectableRooms
@@ -1306,7 +1361,7 @@ renderCategorisationControls();
         return;
       }
 
-      state.chores.forEach(chore => {
+      getFilteredChores(state.chores.forEach(chore => {
         const isPendingForKid = state.pending.some(p => p.childId === active.id && p.title === chore.title);
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3 hover:border-indigo-300 transition';
