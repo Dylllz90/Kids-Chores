@@ -1361,7 +1361,7 @@ renderCategorisationControls();
         return;
       }
 
-      getFilteredChores(state.chores.forEach(chore => {
+      getFilteredChores(state.chores || []).forEach(chore => {
         const isPendingForKid = state.pending.some(p => p.childId === active.id && p.title === chore.title);
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3 hover:border-indigo-300 transition';
