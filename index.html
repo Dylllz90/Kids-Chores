@@ -612,6 +612,74 @@
       lastSyncedAt: null,
       status: 'local' // 'local' | 'synced' | 'syncing' | 'error'
     };
+const FIREBASE_WEB_API_KEY = 'AIzaSyCbLxA-m-tFOBWfzpvz3-xXpR3OIrQ-IMI';
+const AUTH_SESSION_KEY = 'hm_firebase_auth_v1';
+
+async function signInCloudEmail(email, password) {
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+        returnSecureToken: true
+      })
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error?.message || 'Login email gagal');
+
+  const session = {
+    email: data.email,
+    uid: data.localId,
+    idToken: data.idToken,
+    refreshToken: data.refreshToken,
+    expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000
+  };
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+async function refreshCloudTokenIfNeeded() {
+  const raw = localStorage.getItem(AUTH_SESSION_KEY);
+  if (!raw) return null;
+  const session = JSON.parse(raw);
+  if (Date.now() < session.expiresAt - 120000) return session;
+
+  const res = await fetch(
+    `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'refresh_token',
+        refresh_token: session.refreshToken
+      })
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    return null;
+  }
+
+  const updated = {
+    ...session,
+    uid: data.user_id || session.uid,
+    idToken: data.id_token,
+    refreshToken: data.refresh_token,
+    expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
+  };
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+function buildUserCloudUrl(dbUrl, uid, idToken) {
+  const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+  return `${cleanUrl}/users/${encodeURIComponent(uid)}/home_missions.json?auth=${encodeURIComponent(idToken)}`;
+}
 
     let state = loadState();
     let cloudCfg = loadCloudCfg();
