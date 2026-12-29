@@ -649,11 +649,14 @@
           points: Math.max(0, Number(c.points) || 0)
         })),
         chores: candidate.chores.map((c, i) => ({
-          id: String(c.id || 'c_' + i),
-          title: String(c.title || 'Chore'),
-          icon: String(c.icon || '✨'),
-          points: Math.max(1, Number(c.points) || 5)
-        })),
+  id: String(c.id || 'c_' + i),
+  title: String(c.title || 'Chore'),
+  icon: String(c.icon || '✨'),
+  points: Math.max(1, Number(c.points) || 5),
+  room: c.room || 'living_room',
+  category: c.category || 'daily_routine'
+})),
+
         rewards: candidate.rewards.map((r, i) => ({
           id: String(r.id || 'r_' + i),
           title: String(r.title || 'Reward'),
