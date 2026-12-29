@@ -1763,6 +1763,13 @@ renderCategorisationControls();
       document.getElementById('itemTitleInput').value = item.title;
       document.getElementById('itemIconInput').value = item.icon;
       document.getElementById('itemPointsLabel').textContent = type === 'chore' ? 'Points Earned' : 'Points Cost';
+      if (type === 'chore') {
+  const roomEl = document.getElementById('chore-room');
+  const catEl = document.getElementById('chore-category');
+  if (roomEl) roomEl.value = item.room || 'living_room';
+  if (catEl) catEl.value = item.category || 'daily_routine';
+}
+
       document.getElementById('itemPointsInput').value = item.points;
       document.getElementById('itemModal').classList.remove('hidden');
     }
@@ -1773,14 +1780,29 @@ renderCategorisationControls();
       const title = document.getElementById('itemTitleInput').value.trim();
       const icon = document.getElementById('itemIconInput').value.trim() || '⭐';
       const points = parseInt(document.getElementById('itemPointsInput').value, 10);
+      const room = document.getElementById('chore-room')?.value || 'living_room';
+      const category = document.getElementById('chore-category')?.value || 'daily_routine';
       if (!title || !points || points < 1) return showToast('Enter a valid title and points.', '⚠️', 'bg-rose-600');
 
       const list = type === 'chore' ? state.chores : state.rewards;
       if (editId) {
         const existing = list.find(x => x.id === editId);
-        if (existing) { existing.title = title; existing.icon = icon; existing.points = points; }
+        existing.title = title;
+existing.icon = icon;
+existing.points = points;
+if (type === 'chore') {
+  existing.room = room;
+  existing.category = category;
+}
+
       } else {
-        list.push({ id: type[0] + '_' + Date.now(), title, icon, points });
+        const newItem = { id: type[0] + '_' + Date.now(), title, icon, points };
+if (type === 'chore') {
+  newItem.room = room;
+  newItem.category = category;
+}
+list.push(newItem);
+
       }
       saveState();
       closeModal('itemModal');
