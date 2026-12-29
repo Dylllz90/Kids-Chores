@@ -456,6 +456,30 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+  <div>
+    <label class="text-xs font-bold text-slate-600 block mb-1">Family Email</label>
+    <input type="email" id="cloudEmailInput" placeholder="family@example.com"
+      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+  </div>
+  <div>
+    <label class="text-xs font-bold text-slate-600 block mb-1">Password</label>
+    <input type="password" id="cloudPasswordInput" placeholder="Firebase Auth password"
+      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+  </div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+  <button type="button" onclick="handleCloudEmailSignIn()"
+    class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+    Sign In Email
+  </button>
+  <button type="button" onclick="handleCloudEmailSignOut()"
+    class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+    Sign Out
+  </button>
+  <span id="cloudAuthStatus" class="text-xs text-slate-500">Not signed in</span>
+</div>
+
             <label class="text-xs font-bold text-slate-600 block mb-1">Auth / Secret Key (optional)</label>
             <input type="password" id="cloudAuthInput" placeholder="Leave blank if open/test rules"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -679,6 +703,35 @@ async function refreshCloudTokenIfNeeded() {
 function buildUserCloudUrl(dbUrl, uid, idToken) {
   const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
   return `${cleanUrl}/users/${encodeURIComponent(uid)}/home_missions.json?auth=${encodeURIComponent(idToken)}`;
+}
+function updateCloudAuthUI() {
+  const el = document.getElementById('cloudAuthStatus');
+  if (!el) return;
+  try {
+    const raw = localStorage.getItem(AUTH_SESSION_KEY);
+    const s = raw ? JSON.parse(raw) : null;
+    el.textContent = s?.email ? `Signed in: ${s.email}` : 'Not signed in';
+  } catch {
+    el.textContent = 'Not signed in';
+  }
+}
+
+async function handleCloudEmailSignIn() {
+  const email = document.getElementById('cloudEmailInput')?.value || '';
+  const password = document.getElementById('cloudPasswordInput')?.value || '';
+  try {
+    const s = await signInCloudEmail(email, password);
+    updateCloudAuthUI();
+    showToast(`Signed in as ${s.email}`, '✅', 'bg-emerald-600');
+  } catch (e) {
+    showToast(e.message || 'Login gagal', '⚠️', 'bg-rose-600');
+  }
+}
+
+function handleCloudEmailSignOut() {
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  updateCloudAuthUI();
+  showToast('Signed out', 'ℹ️', 'bg-slate-700');
 }
 
     let state = loadState();
