@@ -277,7 +277,9 @@
           <i data-lucide="plus" class="w-4 h-4"></i> Add Chore
         </button>
       </div>
-      <div id="choresList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+    <div id="chore-filters" class="flex flex-col gap-2 mb-3"></div>
+    <div id="choresList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
     <!-- TAB 2: REWARDS STORE -->
@@ -1159,6 +1161,78 @@
         list.appendChild(row);
       });
     }
+
+    const ROOMS = [
+  { id: 'all', label: 'Semua Ruang', icon: '🏠' },
+  { id: 'bedroom', label: 'Bilik Tidur', icon: '🛏️' },
+  { id: 'kitchen', label: 'Dapur', icon: '🍳' },
+  { id: 'living_room', label: 'Ruang Tamu', icon: '🛋️' },
+  { id: 'bathroom', label: 'Bilik Air', icon: '🚿' },
+  { id: 'laundry', label: 'Ruang Sidai', icon: '👕' },
+  { id: 'study', label: 'Meja Belajar', icon: '📚' },
+  { id: 'outdoor', label: 'Balkoni / Luar', icon: '🌿' }
+];
+
+const CATEGORIES = [
+  { id: 'all', label: 'Semua Kategori', tone: 'neutral' },
+  { id: 'daily_routine', label: 'Rutin Harian', tone: 'blue' },
+  { id: 'cleaning', label: 'Mengemas', tone: 'green' },
+  { id: 'responsibility', label: 'Tanggungjawab', tone: 'indigo' },
+  { id: 'bonus', label: 'Misi Ekstra', tone: 'amber' },
+  { id: 'consequence', label: 'Consequence', tone: 'red' },
+  { id: 'repair', label: 'Misi Pemulihan', tone: 'orange' }
+];
+
+const CATEGORY_BADGES = {
+  daily_routine: 'bg-sky-100 text-sky-800',
+  cleaning: 'bg-emerald-100 text-emerald-800',
+  responsibility: 'bg-indigo-100 text-indigo-800',
+  bonus: 'bg-amber-100 text-amber-800',
+  consequence: 'bg-rose-100 text-rose-800',
+  repair: 'bg-orange-100 text-orange-800'
+};
+
+const filterState = { room: 'all', category: 'all', childId: 'all' };
+
+function getRoomMeta(roomId) {
+  return ROOMS.find(r => r.id === roomId) || { id: roomId, label: roomId, icon: '🏠' };
+}
+
+function getCategoryMeta(categoryId) {
+  return CATEGORIES.find(c => c.id === categoryId) || { id: categoryId, label: categoryId, tone: 'neutral' };
+}
+
+function normalizeChore(chore) {
+  const isDeduction = Number(chore.points || 0) < 0 || chore.type === 'deduction';
+  return {
+    ...chore,
+    room: ROOMS.some(r => r.id === chore.room && r.id !== 'all') ? chore.room : 'living_room',
+    category: CATEGORIES.some(c => c.id === chore.category && c.id !== 'all')
+      ? chore.category
+      : (isDeduction ? 'consequence' : 'daily_routine'),
+    type: isDeduction ? 'deduction' : (chore.type || 'mission')
+  };
+}
+
+function getFilteredChores(choresList) {
+  return (choresList || [])
+    .map(normalizeChore)
+    .filter(item => {
+      const matchRoom = filterState.room === 'all' || item.room === filterState.room;
+      const matchCategory = filterState.category === 'all' || item.category === filterState.category;
+      const matchChild = filterState.childId === 'all' || !item.assignedTo || item.assignedTo === filterState.childId;
+      return matchRoom && matchCategory && matchChild;
+    });
+}
+
+function groupChoresByRoom(choresList) {
+  return getFilteredChores(choresList).reduce((acc, chore) => {
+    const key = chore.room || 'living_room';
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(chore);
+    return acc;
+  }, {});
+}
 
     function renderChores() {
       const container = document.getElementById('choresList');
