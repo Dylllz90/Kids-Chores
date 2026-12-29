@@ -890,11 +890,15 @@ function buildUserCloudUrl(dbUrl, uid, idToken) {
     }
 
     async function pushToCloud(silent = false) {
-      const endpoint = buildCloudEndpoint(cloudCfg);
-      if (!endpoint) {
-        if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
-        return false;
-      }
+          const session = await refreshCloudTokenIfNeeded();
+    const endpoint = session
+      ? buildUserCloudUrl(cloudCfg.dbUrl, session.uid, session.idToken)
+      : buildCloudEndpoint(cloudCfg);
+    if (!endpoint) {
+      if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
+      return false;
+    }
+
       cloudCfg.status = 'syncing';
       updateSyncBadge();
       try {
@@ -921,11 +925,15 @@ function buildUserCloudUrl(dbUrl, uid, idToken) {
     }
 
     async function pullFromCloud(silent = false) {
-      const endpoint = buildCloudEndpoint(cloudCfg);
-      if (!endpoint) {
-        if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
-        return null;
-      }
+          const session = await refreshCloudTokenIfNeeded();
+    const endpoint = session
+      ? buildUserCloudUrl(cloudCfg.dbUrl, session.uid, session.idToken)
+      : buildCloudEndpoint(cloudCfg);
+    if (!endpoint) {
+      if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
+      return null;
+    }
+
       cloudCfg.status = 'syncing';
       updateSyncBadge();
       try {
