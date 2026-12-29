@@ -1233,11 +1233,73 @@ function groupChoresByRoom(choresList) {
     return acc;
   }, {});
 }
+function renderCategorisationControls() {
+  const filtersEl = document.getElementById('chore-filters');
+  if (!filtersEl) return;
+
+  filtersEl.innerHTML = `
+    <div id="room-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+    <div id="category-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+  `;
+
+  const roomTabs = document.getElementById('room-tabs');
+  const categoryChips = document.getElementById('category-chips');
+  const roomSelect = document.getElementById('chore-room');
+  const categorySelect = document.getElementById('chore-category');
+
+  if (roomTabs) {
+    roomTabs.innerHTML = ROOMS.map(r => `
+      <button type="button" data-room="${r.id}"
+        class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${filterState.room === r.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">
+        ${r.icon} ${r.label}
+      </button>
+    `).join('');
+
+    roomTabs.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        filterState.room = btn.dataset.room;
+        renderChores();
+      };
+    });
+  }
+
+  if (categoryChips) {
+    categoryChips.innerHTML = CATEGORIES.map(c => `
+      <button type="button" data-category="${c.id}"
+        class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${filterState.category === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+        ${c.label}
+      </button>
+    `).join('');
+
+    categoryChips.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        filterState.category = btn.dataset.category;
+        renderChores();
+      };
+    });
+  }
+
+  const selectableRooms = ROOMS.filter(r => r.id !== 'all');
+  const selectableCategories = CATEGORIES.filter(c => c.id !== 'all');
+
+  if (roomSelect) {
+    roomSelect.innerHTML = selectableRooms
+      .map(r => `<option value="${r.id}">${r.icon} ${r.label}</option>`)
+      .join('');
+  }
+
+  if (categorySelect) {
+    categorySelect.innerHTML = selectableCategories
+      .map(c => `<option value="${c.id}">${c.label}</option>`)
+      .join('');
+  }
+}
 
     function renderChores() {
       const container = document.getElementById('choresList');
       const active = getActiveChild();
       container.innerHTML = '';
+renderCategorisationControls();
 
       if (state.chores.length === 0) {
         container.innerHTML = `<p class="col-span-full text-center text-sm text-slate-400 py-8">No chores yet. Add one in Parent Mode!</p>`;
