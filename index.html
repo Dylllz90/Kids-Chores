@@ -161,7 +161,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text" id="deductReasonInput" placeholder="Type custom reason (e.g., Forgot homework)"
+            <input type="text" id="deductReasonInput" data-i18n-placeholder="deductReasonPlaceholder" placeholder=Type custom reason (e.g., Forgot homework)"
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
             <button onclick="executeDeductPoints()"
               class="shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black shadow-md shadow-rose-200 transition active:scale-95">
@@ -192,7 +192,7 @@
               <button type="button" onclick="document.getElementById('bonusAmountInput').value = 10" class="flex-1 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-extrabold text-xs hover:bg-emerald-100">+10</button>
               <button type="button" onclick="document.getElementById('bonusAmountInput').value = 20" class="flex-1 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-extrabold text-xs hover:bg-emerald-100">+20</button>
             </div>
-            <input type="text" id="bonusReasonInput" placeholder="Reason (e.g., Helped sibling)"
+            <input type="text" id="bonusReasonInput" data-i18n-placeholder="bonusReasonPlaceholder" placeholder="Reason (e.g., Helped sibling)"
               class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
 
@@ -1589,7 +1589,9 @@ const I18N = {
         syncNow: 'Sync Now',
         choresTab: 'Chores',
         rewardsStoreTab: 'Rewards Store',
-        activityLogTab: 'Activity Log'
+        activityLogTab: 'Activity Log',
+       deductReasonPlaceholder: 'Type custom reason (e.g., Forgot homework)',
+       bonusReasonPlaceholder: 'Reason (e.g., Helped sibling)',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1619,7 +1621,9 @@ const I18N = {
         syncNow: 'Segerak Sekarang',
         choresTab: 'Tugas',
         rewardsStoreTab: 'Kedai Ganjaran',
-        activityLogTab: 'Log Aktiviti'
+        activityLogTab: 'Log Aktiviti',
+    deductReasonPlaceholder: 'Taip sebab sendiri (cth. Lupa kerja sekolah)',
+    bonusReasonPlaceholder: 'Sebab (cth. Tolong adik)',
   }
 };
 function t(key, vars = {}) {
@@ -1631,10 +1635,17 @@ function t(key, vars = {}) {
 function applyLanguage() {
   const lang = (typeof state !== 'undefined' && state.lang === 'ms') ? 'ms' : 'en';
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
-  });
   if (typeof renderAll === 'function') renderAll();
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    const val = (I18N?.[lang]?.[key]) || (I18N?.en?.[key]);
+    if (val) el.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    const val = (I18N?.[lang]?.[key]) || (I18N?.en?.[key]);
+    if (val) el.placeholder = val;
+  });
 }
 
 function setLanguage(lang) {
