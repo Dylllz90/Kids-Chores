@@ -207,21 +207,21 @@
       <!-- Parent Utilities Strip (PIN, Backup/Restore, Cloud Sync) -->
       <div class="bg-white border border-slate-200/90 rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-0.5">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Parent Tools &amp; Data</p>
+          <p data-i18n="parentTools" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Parent Tools & Data</p>
           <p id="lastSyncedSummary" class="text-xs font-semibold text-slate-600">Last synced: Never (Local only)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openChangePinModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change PIN
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> <span data-i18n="changePin">Change PIN</span>
           </button>
           <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i> Backup / Restore
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> <span data-i18n="backupRestore">Backup / Restore</span>
           </button>
           <button onclick="openCloudSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition">
-            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Cloud Sync
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span data-i18n="cloudSync">Cloud Sync</span>
           </button>
           <button id="quickSyncBtn" onclick="syncNow()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span data-i18n="syncNow">Sync Now</span>
           </button>
         </div>
       </div>
@@ -261,15 +261,15 @@
     <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl">
       <button onclick="switchTab('chores')" id="tabBtn-chores" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-indigo-700 shadow-sm">
         <i data-lucide="check-square" class="w-4 h-4"></i>
-        <span>Chores</span>
+        <span data-i18n="choresTab">Chores</span>
       </button>
       <button onclick="switchTab('rewards')" id="tabBtn-rewards" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:bg-white/60">
         <i data-lucide="gift" class="w-4 h-4"></i>
-        <span>Rewards Store</span>
+        <span data-i18n="rewardsStoreTab">Rewards Store</span>
       </button>
       <button onclick="switchTab('log')" id="tabBtn-log" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:bg-white/60">
         <i data-lucide="history" class="w-4 h-4"></i>
-        <span>Activity Log</span>
+        <span data-i18n="activityLogTab">Activity Log</span>
       </button>
     </nav>
 
@@ -1581,7 +1581,15 @@ const I18N = {
     parentModeUnlocked: 'Parent Mode Unlocked',
     lockParentMode: 'Lock Parent Mode',
     kidsDashboard: 'Kids Dashboard',
-    sharePointsBtn: 'Share Points'
+    sharePointsBtn: 'Share Points',
+    parentTools: 'Parent Tools & Data',
+        changePin: 'Change PIN',
+        backupRestore: 'Backup / Restore',
+        cloudSync: 'Cloud Sync',
+        syncNow: 'Sync Now',
+        choresTab: 'Chores',
+        rewardsStoreTab: 'Rewards Store',
+        activityLogTab: 'Activity Log'
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1590,14 +1598,28 @@ const I18N = {
     shareApproved: 'Diluluskan! {pts} pts dipindahkan ke {name}.',
     shareLabel: 'Kongsi {pts} pts: {from} → {to}',
     shareMeta: '{from} → {to} • {pts} pts • Kongsi Mata',
-    shareMeta: '{from} → {to} • {pts} pts • Kongsi Mata',
     settingsTitle: 'Tetapan',
     languageLabel: 'Bahasa',
     closeBtn: '✕',
     parentModeUnlocked: 'Mod Ibu Bapa Dibuka',
     lockParentMode: 'Kunci Mod Ibu Bapa',
     kidsDashboard: 'Papan Anak',
-    sharePointsBtn: 'Kongsi Mata'
+    sharePointsBtn: 'Kongsi Mata',
+    settingsTitle: 'Tetapan',
+        languageLabel: 'Bahasa',
+        closeBtn: '✕',
+        parentModeUnlocked: 'Mod Ibu Bapa Dibuka',
+        lockParentMode: 'Kunci Mod Ibu Bapa',
+        kidsDashboard: 'Papan Anak',
+        sharePointsBtn: 'Kongsi Mata',
+        parentTools: 'Alat & Data Ibu Bapa',
+        changePin: 'Tukar PIN',
+        backupRestore: 'Sandaran / Pulih',
+        cloudSync: 'Segerak Awan',
+        syncNow: 'Segerak Sekarang',
+        choresTab: 'Tugas',
+        rewardsStoreTab: 'Kedai Ganjaran',
+        activityLogTab: 'Log Aktiviti'
   }
 };
 function t(key, vars = {}) {
