@@ -1558,7 +1558,7 @@ function renderCategorisationControls() {
   document.getElementById('shareFromLabel').textContent = `${active.name} (${active.points || 0} pts)`;
   const select = document.getElementById('shareToSelect');
   select.innerHTML = others
-    .map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${c.points || 0} pts)</option>`)
+    .map(c => `<option value="${c.id}">${c.name} (${c.points || 0} pts)</option>`)
     .join('');
 
   const input = document.getElementById('shareAmountInput');
