@@ -127,19 +127,19 @@
                 <i data-lucide="minus-circle" class="w-5 h-5"></i>
               </div>
               <div>
-                <h2 class="text-base sm:text-lg font-black text-rose-900 leading-tight">Deduct Points / Penalty</h2>
-                <p class="text-xs font-medium text-rose-700">Subtract points immediately &amp; log the reason.</p>
+      <h2 data-i18n="deductTitle" class="text-base sm:text-lg font-black text-rose-900 leading-tight">Deduct Points / Penalty</h2>
+      <p data-i18n="deductSubtitle" class="text-xs font-medium text-rose-700">Subtract points immediately & log the reason.</p>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="text-xs font-bold text-rose-900 block mb-1">Select Child</label>
+              <label data-i18n="selectChildLabel" class="text-xs font-bold text-rose-900 block mb-1">Select Child</label>
               <select id="deductChildSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
             </div>
             <div>
-              <label class="text-xs font-bold text-rose-900 block mb-1">Points to Deduct</label>
+              <label data-i18n="pointsToDeductLabel" class="text-xs font-bold text-rose-900 block mb-1">Points to Deduct</label>
               <div class="flex items-center gap-1.5">
                 <input type="number" id="deductAmountInput" min="1" max="500" value="5"
                   class="w-20 px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-sm font-black text-rose-600 text-center focus:outline-none focus:ring-2 focus:ring-rose-500">
@@ -151,12 +151,12 @@
           </div>
 
           <div>
-            <label class="text-xs font-bold text-rose-900 block mb-1.5">Quick Reason</label>
+            <label data-18n="quickReasonLabel" class="text-xs font-bold text-rose-900 block mb-1.5">Quick Reason</label>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setDeductReason(&quot;Didn't clean toys&quot;)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Didn't clean toys</button>
-              <button type="button" onclick="setDeductReason('Arguing')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Arguing</button>
-              <button type="button" onclick="setDeductReason('Screen time overtime')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Screen time overtime</button>
-              <button type="button" onclick="setDeductReason('Late to bed')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Late to bed</button>
+              <button type="button" data-i18n="reasonDidnT" onclick="setDeductReason(&quot;Didn't clean toys&quot;)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Didn't clean toys</button>
+              <button type="button" data-i18n="reasonArguing" onclick="setDeductReason('Arguing')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Arguing</button>
+              <button type="button" data-i18n="reasonScreen" onclick="setDeductReason('Screen time overtime')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Screen time overtime</button>
+              <button type="button" data-i18n="reasonLate" onclick="setDeductReason('Late to bed')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 transition">Late to bed</button>
             </div>
           </div>
 
@@ -178,8 +178,8 @@
               <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
             <div>
-              <h2 class="text-base font-black text-emerald-900 leading-tight">Quick Bonus (+)</h2>
-              <p class="text-xs font-medium text-emerald-700">Reward extra good behavior.</p>
+             <h2 data-i18n="quickBonusTitle" class="text-base font-black text-emerald-900 leading-tight">Quick Bonus (+)</h2>
+             <p data-i18n="quickBonusSubtitle" class="text-xs font-medium text-emerald-700">Reward extra good behavior.</p> 
             </div>
           </div>
 
@@ -1593,7 +1593,18 @@ const I18N = {
        deductReasonPlaceholder: 'Type custom reason (e.g., Forgot homework)',
        bonusReasonPlaceholder: 'Reason (e.g., Helped sibling)',
     deductBtn: 'Deduct Points',
-    addBonusBtn: '+ Add Bonus',
+    addBonusBtn: 'Add Bonus',
+    deductTitle: 'Deduct Points / Penalty',
+deductSubtitle: 'Subtract points immediately & log the reason.',
+selectChildLabel: 'Select Child',
+pointsToDeductLabel: 'Points to Deduct',
+quickReasonLabel: 'Quick Reason',
+reasonDidnT: "Didn't clean toys",
+reasonArguing: 'Arguing',
+reasonScreen: 'Screen time overtime',
+reasonLate: 'Late to bed',
+quickBonusTitle: 'Quick Bonus (+)',
+quickBonusSubtitle: 'Reward extra good behavior.',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1620,14 +1631,26 @@ const I18N = {
         changePin: 'Tukar PIN',
         backupRestore: 'Sandaran / Pulih',
         cloudSync: 'Segerak Awan',
-        syncNow: 'Segerak Sekarang',
+        syncNow: 'Kemaskini Sekarang',
         choresTab: 'Tugas',
         rewardsStoreTab: 'Kedai Ganjaran',
         activityLogTab: 'Log Aktiviti',
     deductReasonPlaceholder: 'Taip sebab sendiri (cth. Lupa kerja sekolah)',
     bonusReasonPlaceholder: 'Sebab (cth. Tolong adik)',
     deductBtn: 'Tolak Mata',
-    addBonusBtn: '+ Tambah Bonus',
+    addBonusBtn: 'Tambah Bonus',
+    addBonusBtn: 'Tambah Bonus',
+deductTitle: 'Tolak Mata / Penalti',
+deductSubtitle: 'Tolak mata serta-merta & rekod sebab.',
+selectChildLabel: 'Pilih Anak',
+pointsToDeductLabel: 'Mata untuk Ditolak',
+quickReasonLabel: 'Sebab Pantas',
+reasonDidnT: 'Tak kemas mainan',
+reasonArguing: 'Bergaduh',
+reasonScreen: 'Masa skrin berlebihan',
+reasonLate: 'Masuk tidur lewat',
+quickBonusTitle: 'Bonus Pantas (+)',
+quickBonusSubtitle: 'Beri ganjaran atas kelakuan baik.',
   }
 };
 function t(key, vars = {}) {
