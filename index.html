@@ -166,7 +166,7 @@
             <button onclick="executeDeductPoints()"
               class="shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black shadow-md shadow-rose-200 transition active:scale-95">
               <i data-lucide="minus" class="w-4 h-4"></i>
-              Deduct Points
+              <span data-i18n="deductBtn">Deduct Points</span>
             </button>
           </div>
         </div>
@@ -199,7 +199,7 @@
           <button onclick="executeBonusPoints()"
             class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-md shadow-emerald-200 transition active:scale-95">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            Add Bonus
+            <span data-i18n="addBonusBtn">+ Add Bonus</span>
           </button>
         </div>
       </div>
@@ -1592,6 +1592,8 @@ const I18N = {
         activityLogTab: 'Activity Log',
        deductReasonPlaceholder: 'Type custom reason (e.g., Forgot homework)',
        bonusReasonPlaceholder: 'Reason (e.g., Helped sibling)',
+    deductBtn: 'Deduct Points',
+    addBonusBtn: '+ Add Bonus',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1624,6 +1626,8 @@ const I18N = {
         activityLogTab: 'Log Aktiviti',
     deductReasonPlaceholder: 'Taip sebab sendiri (cth. Lupa kerja sekolah)',
     bonusReasonPlaceholder: 'Sebab (cth. Tolong adik)',
+    deductBtn: 'Tolak Mata',
+    addBonusBtn: '+ Tambah Bonus',
   }
 };
 function t(key, vars = {}) {
