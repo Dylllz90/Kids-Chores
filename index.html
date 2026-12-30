@@ -1562,6 +1562,44 @@ function renderCategorisationControls() {
 function closeSharePointsModal() {
   document.getElementById('sharePointsModal').classList.add('hidden');
 }
+   function submitSharePointsRequest() {
+  const fromChild = getActiveChild();
+  const toId = document.getElementById('shareToSelect')?.value;
+  const amount = Math.floor(Number(document.getElementById('shareAmountInput')?.value || 0));
+
+  if (!fromChild || !toId || toId === fromChild.id) {
+    showToast('Pilih penerima yang sah.', '⚠️', 'bg-amber-600');
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showToast('Masukkan jumlah mata sekurang-kurangnya 1.', '⚠️', 'bg-amber-600');
+    return;
+  }
+
+  const currentPts = Number(fromChild.points || 0);
+  if (amount > currentPts) {
+    showToast(`Mata tak cukup (baki ${currentPts} pts).`, '⚠️', 'bg-rose-600');
+    return;
+  }
+
+  const toChild = (state.children || []).find(c => c.id === toId);
+  if (!toChild) return;
+
+  state.pending = state.pending || [];
+  state.pending.push({
+    id: `share_${Date.now()}`,
+    type: 'share_points',
+    fromChildId: fromChild.id,
+    toChildId: toChild.id,
+    points: amount,
+    createdAt: Date.now()
+  });
+
+  saveState();
+  closeSharePointsModal();
+  renderAll();
+  showToast(`Permintaan kongsi ${amount} pts ke ${toChild.name} dihantar (menunggu Parent).`, '⏳', 'bg-indigo-600');
+}
     function renderChores() {
       const container = document.getElementById('choresList');
       const active = getActiveChild();
