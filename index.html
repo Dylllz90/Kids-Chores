@@ -1591,11 +1591,27 @@ function t(key, vars = {}) {
   Object.entries(vars).forEach(([k, v]) => { str = str.replaceAll(`{${k}}`, String(v)); });
   return str;
 }
-function setLanguage(lang) { state.lang = lang === 'ms' ? 'ms' : 'en'; saveState(); renderAll(); }
+function applyLanguage() {
+  const lang = (typeof state !== 'undefined' && state.lang === 'ms') ? 'ms' : 'en';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  if (typeof renderAll === 'function') renderAll();
+}
+
+function setLanguage(lang) {
+  state.lang = lang === 'ms' ? 'ms' : 'en';
+  if (typeof saveState === 'function') saveState();
+  applyLanguage();
+  if (typeof showToast === 'function') {
+    showToast(state.lang === 'ms' ? 'Bahasa ditukar ke Bahasa Melayu' : 'Language switched to English', 'i', 'bg-slate-800');
+  }
+}
 function openSettingsModal() {
   const el = document.getElementById('settingsLanguageSelect');
   if (el) el.value = (typeof state !== 'undefined' && state.lang) ? state.lang : 'en';
-  document.getElementById('parentSettingsModal')?.classList.remove('hidden');
+  document.getElementById('parentSettingsModal')?.classList.remove('hidden'); applyLanguage();
 }
 function closeSettingsModal() { document.getElementById('parentSettingsModal')?.classList.add('hidden'); }
  function openSharePointsModal() {
