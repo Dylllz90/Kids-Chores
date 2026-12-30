@@ -1535,7 +1535,33 @@ function renderCategorisationControls() {
       .join('');
   }
 }
+ function openSharePointsModal() {
+  const active = getActiveChild();
+  if (!active) return;
 
+  const others = (state.children || []).filter(c => c.id !== active.id);
+  if (others.length === 0) {
+    showToast('Tambah sekurang-kurangnya 2 anak dulu.', 'ℹ️', 'bg-slate-700');
+    return;
+  }
+
+  document.getElementById('shareFromLabel').textContent = `${active.name} (${active.points || 0} pts)`;
+  const select = document.getElementById('shareToSelect');
+  select.innerHTML = others
+    .map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${c.points || 0} pts)</option>`)
+    .join('');
+
+  const input = document.getElementById('shareAmountInput');
+  input.value = '';
+  input.max = String(active.points || 0);
+  document.getElementById('shareBalanceHint').textContent = `Baki tersedia: ${active.points || 0} pts (perlu Parent approve)`;
+
+  document.getElementById('sharePointsModal').classList.remove('hidden');
+}
+
+function closeSharePointsModal() {
+  document.getElementById('sharePointsModal').classList.add('hidden');
+}
     function renderChores() {
       const container = document.getElementById('choresList');
       const active = getActiveChild();
