@@ -103,7 +103,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openChangePinModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
-            Change PIN
+           Change PIN
           </button>
           <button onclick="openBackupModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
             Backup &amp; Restore
@@ -111,6 +111,7 @@
           <button onclick="openCloudSyncModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
             Cloud Sync
           </button>
+          <button type="button" onclick="openSettingsModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white">⚙️ Settings</button>
           <button onclick="lockParentMode()" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
             Lock Parent Mode
           </button>
@@ -553,6 +554,21 @@
       <button type="button" onclick="submitSharePointsRequest()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
         Request Share
       </button>
+    </div>
+  </div>
+</div>
+  <div id="parentSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-xl space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-bold text-slate-900">Settings</h3>
+      <button type="button" onclick="closeSettingsModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-sm font-semibold">✕</button>
+    </div>
+    <div>
+      <label for="settingsLanguageSelect" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Language</label>
+      <select id="settingsLanguageSelect" onchange="setLanguage(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <option value="en">English</option>
+        <option value="ms">Bahasa Melayu</option>
+      </select>
     </div>
   </div>
 </div>
@@ -1550,13 +1566,45 @@ function renderCategorisationControls() {
       .join('');
   }
 }
+
+const I18N = {
+  en: {
+    shareAvailable: 'Available balance: {pts} pts (requires Parent approval)',
+    needTwoKids: 'Add at least 2 kids first.',
+    insufficientBalance: 'Sender balance is not enough to approve.',
+    shareApproved: 'Approved! {pts} pts moved to {name}.',
+    shareLabel: 'Share {pts} pts: {from} → {to}',
+    shareMeta: '{from} → {to} • {pts} pts • Share Points'
+  },
+  ms: {
+    shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
+    needTwoKids: 'Tambah sekurang-kurangnya 2 anak dulu.',
+    insufficientBalance: 'Baki pengirim tak cukup untuk approve.',
+    shareApproved: 'Diluluskan! {pts} pts dipindahkan ke {name}.',
+    shareLabel: 'Kongsi {pts} pts: {from} → {to}',
+    shareMeta: '{from} → {to} • {pts} pts • Kongsi Mata'
+  }
+};
+function t(key, vars = {}) {
+  const lang = (typeof state !== 'undefined' && state.lang) ? state.lang : 'en';
+  let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  Object.entries(vars).forEach(([k, v]) => { str = str.replaceAll(`{${k}}`, String(v)); });
+  return str;
+}
+function setLanguage(lang) { state.lang = lang === 'ms' ? 'ms' : 'en'; saveState(); renderAll(); }
+function openSettingsModal() {
+  const el = document.getElementById('settingsLanguageSelect');
+  if (el) el.value = (typeof state !== 'undefined' && state.lang) ? state.lang : 'en';
+  document.getElementById('parentSettingsModal')?.classList.remove('hidden');
+}
+function closeSettingsModal() { document.getElementById('parentSettingsModal')?.classList.add('hidden'); }
  function openSharePointsModal() {
   const active = getActiveChild();
   if (!active) return;
 
   const others = (state.children || []).filter(c => c.id !== active.id);
   if (others.length === 0) {
-    showToast('Tambah sekurang-kurangnya 2 anak dulu.', 'ℹ️', 'bg-slate-700');
+    showToast(t('needTwoKids'), 'i', 'bg-slate-700');
     return;
   }
 
