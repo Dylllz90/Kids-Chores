@@ -1327,8 +1327,18 @@ function handleCloudEmailSignOut() {
       list.innerHTML = '';
 
       state.pending.forEach(item => {
-        const child = state.children.find(c => c.id === item.childId);
-        if (!child) return;
+        const isShare = item.type === 'share_points';
+        const child = isShare
+          ? (state.children || []).find(c => c.id === item.fromChildId)
+          : (state.children || []).find(c => c.id === item.childId);
+      if (!child) return;
+
+      const toChild = isShare
+         ? (state.children || []).find(c => c.id === item.toChildId)
+         : null;
+      const label = isShare
+         ? `Share ${item.points} pts: ${child.name} → ${toChild?.name || 'Child'}`
+         : `${child.name} — ${item.title || 'Chore'}`;
         const row = document.createElement('div');
         row.className = 'bg-white rounded-2xl p-3 border border-amber-200 flex items-center justify-between gap-2 shadow-sm';
         row.innerHTML = `
