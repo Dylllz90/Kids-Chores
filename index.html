@@ -1806,20 +1806,38 @@ renderCategorisationControls();
     }
 
     function approveChore(pendingId) {
-      const idx = state.pending.findIndex(p => p.id === pendingId);
-      if (idx === -1) return;
-      const item = state.pending[idx];
-      const child = state.children.find(c => c.id === item.childId);
-      if (child) {
-        child.points += item.points;
-        pushLog(child, 'chore', item.title, item.icon, item.points);
-      }
-      state.pending.splice(idx, 1);
-      saveState();
-      renderAll();
-      fireConfetti();
-      showToast(`Approved! +${item.points} pts added.`, '✅', 'bg-emerald-600');
+  const idx = state.pending.findIndex(p => p.id === pendingId);
+  if (idx === -1) return;
+  const item = state.pending[idx];
+
+  if (item.type === 'share_points') {
+    const sender = (state.children || []).find(c => c.id === item.fromChildId);
+    const receiver = (state.children || []).find(c => c.id === item.toChildId);
+    if (!sender || !receiver || Number(sender.points || 0) < Number(item.points || 0)) {
+      showToast('Baki pengirim tak cukup untuk approve.', '⚠️', 'bg-rose-600');
+      return;
     }
+    sender.points = Number(sender.points || 0) - Number(item.points || 0);
+    receiver.points = Number(receiver.points || 0) + Number(item.points || 0);
+    state.pending.splice(idx, 1);
+    saveState();
+    renderAll();
+    fireConfetti();
+    showToast(`Approved! ${item.points} pts dipindahkan ke ${receiver.name}.`, '✅', 'bg-emerald-600');
+    return;
+  }
+
+  const child = state.children.find(c => c.id === item.childId);
+  if (child) {
+    child.points += item.points;
+    pushLog(child, 'chore', item.title, item.icon, item.points);
+  }
+  state.pending.splice(idx, 1);
+  saveState();
+  renderAll();
+  fireConfetti();
+  showToast(`Approved! +${item.points} pts added.`, '✅', 'bg-emerald-600');
+}
 
     function rejectChore(pendingId) {
       state.pending = state.pending.filter(p => p.id !== pendingId);
