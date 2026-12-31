@@ -1608,6 +1608,9 @@ quickBonusSubtitle: 'Reward extra good behavior.',
     dailyChoresForPrefix: 'Daily Chores for',
 tapMarkDoneHint: 'Tap "Mark Done" to send a chore for parent approval.',
 addChoreBtn: 'Add Chore',
+    awardBtn: '+ Award',
+    pendingBtn: 'Pending',
+    markDoneBtn: 'Mark Done',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1657,6 +1660,9 @@ quickBonusSubtitle: 'Beri ganjaran atas kelakuan baik.',
 dailyChoresForPrefix: 'Tugas Harian untuk',
 tapMarkDoneHint: 'Tekan "Siap" untuk hantar tugas bagi kelulusan ibu bapa.',
 addChoreBtn: 'Tambah Tugas',
+    awardBtn: '+ Beri Mata',
+    pendingBtn: 'Menunggu',
+    markDoneBtn: 'Siap',
   }
 };
 function t(key, vars = {}) {
@@ -1798,7 +1804,7 @@ renderCategorisationControls();
                   ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
                   : 'bg-indigo-600 hover:bg-indigo-700 text-white'
               }">
-              ${isParentMode ? '+ Award' : (isPendingForKid ? 'Pending' : 'Mark Done')}
+              ${isParentMode ? t('awardBtn') : (isPendingForKid ? t('pendingBtn') : t('markDoneBtn'))}
             </button>
           </div>
         `;
