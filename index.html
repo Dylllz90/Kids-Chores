@@ -296,12 +296,12 @@
     <section id="tab-rewards" class="tab-panel hidden space-y-4 animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-lg font-black text-amber-700">Rewards Store</h3>
-          <p class="text-xs text-slate-500">Redeem <span id="rewardActiveKidName" class="font-bold text-slate-700">Leo</span>'s points (<span id="rewardActiveKidPoints" class="font-bold text-amber-600">0</span> pts available).</p>
+          <h3 class="text-lg font-black text-amber-700" data-i18n="rewardsTitle">Rewards Store</h3>
+          <p class="text-xs text-slate-500"><span data-i18n="redeemPrefix">Redeem</span> <span id="rewardActiveKidName" class="font-bold text-slate-700">...</span></p>
         </div>
-        <button onclick="openItemModal('reward')" class="parent-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-          <i data-lucide="plus" class="w-4 h-4"></i> Add Reward
-        </button>
+        <button onclick="openItemModal('reward')" class="parent-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl ...">
+        <i data-lucide="plus" class="w-4 h-4"></i> <span data-i18n="addRewardBtn">Add Reward</span>
+</button>
       </div>
       <div id="rewardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
@@ -310,15 +310,15 @@
     <section id="tab-log" class="tab-panel hidden space-y-4 animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-lg font-black text-slate-900">Activity Log</h3>
-          <p class="text-xs text-slate-500">Track all +points earned, -points deducted with reasons, and rewards redeemed.</p>
+          <h3 class="text-lg font-black text-slate-900" data-i18n="activityLogTitle">Activity Log</h3>
+          <p class="text-xs text-slate-500" data-i18n="activityLogSubtitle">Track all +points earned, -points deducted with reasons, and rewards redeemed.</p>
         </div>
         <div class="flex items-center gap-2">
           <select id="logFilterChild" onchange="renderLog()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">
-            <option value="all">All Kids</option>
+            <option value="all" data-i18n="allKidsOption">All Kids</option>
           </select>
           <button onclick="confirmClearLog()" class="parent-only hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Log
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span data-i18n="clearLogBtn">Clear Log</span>
           </button>
         </div>
       </div>
@@ -1636,6 +1636,13 @@ activityLogTitle: 'Activity Log',
 noActivityText: 'No activity yet.',
     noActivityRecorded: 'No activity recorded yet.',
     noRewardsText: 'No rewards yet.',
+    redeemPrefix: 'Redeem',
+ptsLabel: 'pts',
+footerNote: 'Works offline on GitHub Pages with localStorage fallback. • Default Parent Mode PIN: 1234',
+    activityLogTitle: 'Activity Log',
+activityLogSubtitle: 'Track all +points earned, -points deducted with reasons, and rewards redeemed.',
+allKidsOption: 'All Kids',
+clearLogBtn: 'Clear Log',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1705,11 +1712,18 @@ quickReasonLabel: 'Contoh Sebab',
     rewardsTitle: 'Kedai Ganjaran',
     redeemBtn: 'Tebus',
     needMorePtsBtn: 'Tak cukup mata',
+    redeemPrefix: 'Tebus',
 addRewardBtn: 'Tambah Ganjaran',
 activityLogTitle: 'Log Aktiviti',
 noActivityText: 'Belum ada aktiviti.',
     noActivityRecorded: 'Belum ada aktiviti direkodkan.',
     noRewardsText: 'Belum ada ganjaran lagi.',
+ptsLabel: 'mata',
+footerNote: 'Berfungsi luar talian di GitHub Pages dengan sandaran localStorage. • PIN lalai Mod Ibu Bapa: 1234',
+    activityLogTitle: 'Log Aktiviti',
+activityLogSubtitle: 'Jejak semua +mata diperoleh, -mata ditolak berserta sebab, dan ganjaran ditebus.',
+allKidsOption: 'Semua Anak',
+clearLogBtn: 'Padam Log',
   }
 };
 function t(key, vars = {}) {
