@@ -72,14 +72,14 @@
               <span id="syncStatusText">Local Only</span>
             </span>
           </div>
-          <p id="modeSubtitle" class="text-xs font-semibold text-slate-500">Kid Mode</p>
+          <p id="modeSubtitle" data-i18n="parentModeLockedSub" class="text-xs font-semibold text-slate-500">Kid Mode</p>
         </div>
       </div>
 
       <button id="parentModeBtn" onclick="handleParentModeClick()"
         class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all active:scale-95 shadow-sm border bg-slate-900 text-white border-slate-800 hover:bg-slate-800">
         <i id="parentLockIcon" data-lucide="lock" class="w-4 h-4"></i>
-        <span id="parentBtnText">Parent Mode</span>
+        <span id="parentBtnText" data-i18n="parentModeBtn">Parent Mode</span>
       </button>
     </div>
   </header>
@@ -1625,6 +1625,17 @@ cloudSyncBtn: 'Cloud Sync',
 settingsBtn: 'Settings',
 lockParentModeBtn: 'Lock Parent Mode',
 quickReasonLabel: 'Quick Reason',
+    parentModeBtn: 'Parent Mode',
+    parentModeUnlockedSub: 'Parent Mode (Unlocked)',
+    parentModeLockedSub: 'Parent Mode (Locked)',
+    rewardsTitle: 'Rewards Store',
+    redeemBtn: 'Redeem',
+    needMorePtsBtn: 'Need More',
+addRewardBtn: 'Add Reward',
+activityLogTitle: 'Activity Log',
+noActivityText: 'No activity yet.',
+    noActivityRecorded: 'No activity recorded yet.',
+    noRewardsText: 'No rewards yet.',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1688,6 +1699,17 @@ cloudSyncBtn: 'Segerak Awan',
 settingsBtn: 'Tetapan',
 lockParentModeBtn: 'Kunci Mod Ibu Bapa',
 quickReasonLabel: 'Contoh Sebab',
+    parentModeBtn: 'Mod Ibu Bapa',
+    parentModeUnlockedSub: 'Mod Ibu Bapa (Dibuka)',
+    parentModeLockedSub: 'Mod Ibu Bapa (Dikunci)',
+    rewardsTitle: 'Kedai Ganjaran',
+    redeemBtn: 'Tebus',
+    needMorePtsBtn: 'Tak cukup mata',
+addRewardBtn: 'Tambah Ganjaran',
+activityLogTitle: 'Log Aktiviti',
+noActivityText: 'Belum ada aktiviti.',
+    noActivityRecorded: 'Belum ada aktiviti direkodkan.',
+    noRewardsText: 'Belum ada ganjaran lagi.',
   }
 };
 function t(key, vars = {}) {
@@ -1843,7 +1865,7 @@ renderCategorisationControls();
       container.innerHTML = '';
 
       if (state.rewards.length === 0) {
-        container.innerHTML = `<p class="col-span-full text-center text-sm text-slate-400 py-8">No rewards yet. Add one in Parent Mode!</p>`;
+        container.innerHTML = `<p class="col-span-full text-center text-sm text-slate-400 py-8">${t('noRewardsText')}</p>`;
         return;
       }
 
@@ -1874,7 +1896,7 @@ renderCategorisationControls();
                   ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm active:scale-95'
                   : 'bg-slate-100 text-slate-400 cursor-not-allowed'
               }">
-              ${canAfford ? 'Redeem' : 'Need more'}
+              ${canAfford ? t('redeemBtn') : t('needMorePtsBtn')}
             </button>
           </div>
         `;
@@ -1889,7 +1911,7 @@ renderCategorisationControls();
       container.innerHTML = '';
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No activity recorded yet.</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">${t('noActivityRecorded')}</div>`;
         return;
       }
 
