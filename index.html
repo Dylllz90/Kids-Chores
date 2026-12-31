@@ -1300,9 +1300,12 @@ function handleCloudEmailSignOut() {
 
       const active = getActiveChild();
       if (active) {
-        document.getElementById('choreActiveKidName').textContent = active.name;
-        document.getElementById('rewardActiveKidName').textContent = active.name;
-        document.getElementById('rewardActiveKidPoints').textContent = active.points;
+        const elChoreKid = document.getElementById('choreActiveKidName');
+        const elRewardKid = document.getElementById('rewardActiveKidName');
+        const elRewardPts = document.getElementById('rewardActiveKidPoints');
+          if (elChoreKid) elChoreKid.textContent = active.name;
+          if (elRewardKid) elRewardKid.textContent = active.name;
+          if (elRewardPts) elRewardPts.textContent = active.points;
       }
     }
 
