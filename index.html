@@ -328,7 +328,7 @@
   </main>
 
   <footer class="max-w-4xl mx-auto px-4 mt-10 text-center text-xs text-slate-400">
-    <p>Works offline on GitHub Pages with localStorage fallback. • Default Parent Mode PIN: <strong class="font-mono text-slate-600">1234</strong></p>
+    <p><span data-i18n="footerNote">Works offline on GitHub Pages with localStorage fallback. • Default Parent Mode PIN:</span> <strong class="font-mono">1234</strong></p>
   </footer>
 
   <!-- Toast Notification -->
@@ -1317,7 +1317,7 @@ function handleCloudEmailSignOut() {
 
       deductSel.innerHTML = '';
       bonusSel.innerHTML = '';
-      logFilter.innerHTML = '<option value="all">All Kids</option>';
+      logFilter.innerHTML = `<option value="all">${t('allKidsOption')}</option>`;
 
       state.children.forEach(c => {
         const opt1 = new Option(`${c.avatar} ${c.name} (${c.points} pts)`, c.id);
@@ -1646,6 +1646,7 @@ footerNote: 'Works offline on GitHub Pages with localStorage fallback. • Defau
 activityLogSubtitle: 'Track all +points earned, -points deducted with reasons, and rewards redeemed.',
 allKidsOption: 'All Kids',
 clearLogBtn: 'Clear Log',
+    footerNote: 'Works offline on GitHub Pages with localStorage fallback. • Default Parent Mode PIN:',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1727,6 +1728,7 @@ footerNote: 'Berfungsi luar talian di GitHub Pages dengan sandaran localStorage.
 activityLogSubtitle: 'Jejak semua +mata diperoleh, -mata ditolak berserta sebab, dan ganjaran ditebus.',
 allKidsOption: 'Semua Anak',
 clearLogBtn: 'Padam Log',
+    footerNote: 'Berfungsi luar talian di GitHub Pages dengan sandaran localStorage. • PIN lalai Mod Ibu Bapa:',
   }
 };
 function t(key, vars = {}) {
