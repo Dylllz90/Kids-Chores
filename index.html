@@ -248,7 +248,7 @@
       Share Points
     </button>
     <button onclick="openChildModal()" class="parent-only hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-xs font-extrabold transition">
-          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Kid
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> <span data-i18n="addKidBtn">Add Kid</span>
         </button>
       </div>
       </div>
@@ -1280,7 +1280,7 @@ function handleCloudEmailSignOut() {
                   ` : ''}
                 ` : ''}
               </div>
-              <p class="text-xs ${isActive ? 'text-indigo-100' : 'text-slate-400'} font-semibold">${isActive ? 'Selected' : 'Tap to switch'}</p>
+              <p class="text-xs ${isActive ? 'text-indigo-100' : 'text-slate-400'} font-semibold">${isActive ? t('selectedKid') : t('tapToSwitch')}</p>
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -1611,6 +1611,9 @@ addChoreBtn: 'Add Chore',
     awardBtn: '+ Award',
     pendingBtn: 'Pending',
     markDoneBtn: 'Mark Done',
+    addKidBtn: 'Add Kid',
+tapToSwitch: 'Tap to switch',
+selectedKid: 'Selected',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1663,6 +1666,9 @@ addChoreBtn: 'Tambah Tugas',
     awardBtn: '+ Beri Mata',
     pendingBtn: 'Menunggu',
     markDoneBtn: 'Siap',
+    addKidBtn: 'Tambah Anak',
+tapToSwitch: 'Tekan untuk tukar',
+selectedKid: 'Dipilih',
   }
 };
 function t(key, vars = {}) {
