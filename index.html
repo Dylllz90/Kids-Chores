@@ -277,11 +277,11 @@
     <section id="tab-chores" class="tab-panel space-y-4 animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-lg font-black text-slate-900">Daily Chores for <span id="choreActiveKidName" class="text-indigo-600">Leo</span></h3>
-          <p class="text-xs text-slate-500">Tap "Mark Done" to send a chore for parent approval.</p>
+          <h3 class="text-lg font-black text-slate-900"><span data-i18n="dailyChoresForPrefix">Daily Chores for</span> <span id="choreActiveKidName" class="..."></span></h3>
+          <p data-i18n="tapMarkDoneHint" class="text-xs text-slate-500">Tap "Mark Done" to send a chore for parent approval.</p>
         </div>
         <button onclick="openItemModal('chore')" class="parent-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-          <i data-lucide="plus" class="w-4 h-4"></i> Add Chore
+        <span data-i18n="addChoreBtn">Add Chore</span>  
         </button>
       </div>
           </div>
@@ -1605,6 +1605,9 @@ reasonScreen: 'Screen time overtime',
 reasonLate: 'Late to bed',
 quickBonusTitle: 'Quick Bonus (+)',
 quickBonusSubtitle: 'Reward extra good behavior.',
+    dailyChoresForPrefix: 'Daily Chores for',
+tapMarkDoneHint: 'Tap "Mark Done" to send a chore for parent approval.',
+addChoreBtn: 'Add Chore',
   },
   ms: {
     shareAvailable: 'Baki tersedia: {pts} pts (perlu Parent approve)',
@@ -1651,6 +1654,9 @@ reasonScreen: 'Masa skrin berlebihan',
 reasonLate: 'Masuk tidur lewat',
 quickBonusTitle: 'Bonus Pantas (+)',
 quickBonusSubtitle: 'Beri ganjaran atas kelakuan baik.',
+dailyChoresForPrefix: 'Tugas Harian untuk',
+tapMarkDoneHint: 'Tekan "Siap" untuk hantar tugas bagi kelulusan ibu bapa.',
+addChoreBtn: 'Tambah Tugas',
   }
 };
 function t(key, vars = {}) {
