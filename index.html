@@ -1193,10 +1193,10 @@ window.state = state;
       cloudCfg.lastSyncedAt = Date.now();
       saveCloudCfg();
       renderAll();
-      if (!silent) showToast('Synced: pulled newer cloud data!', '☁️', 'bg-indigo-600');
+      showToast('Synced: pulled newer cloud data!', '☁️', 'bg-indigo-600');
     } else {
       await pushToCloud(true);
-      if (!silent) showToast('Synced: pushed local data to cloud!', '☁️', 'bg-emerald-600');
+      showToast('Synced: pushed local data to cloud!', '☁️', 'bg-emerald-600');
     }
       } catch (e) {
         cloudCfg.status = 'error';
