@@ -929,11 +929,12 @@ function handleCloudEmailSignOut() {
       return { dbUrl, roomId, authToken, autoSync };
     }
 
-    function buildCloudEndpoint(cfg = cloudCfg) {
-      if (!cfg.dbUrl || !cfg.roomId) return null;
-      const base = `${cfg.dbUrl}/home_missions/${encodeURIComponent(cfg.roomId)}.json`;
-      return cfg.authToken ? `${base}?auth=${encodeURIComponent(cfg.authToken)}` : base;
-    }
+   function buildCloudEndpoint(cfg = cloudCfg) {
+  if (!cfg.dbUrl || !cfg.roomId) return null;
+  const base = `${cfg.dbUrl}/home_missions/${encodeURIComponent(cfg.roomId)}.json`;
+  const token = cfg.authToken || (typeof session !== 'undefined' && session && session.idToken) || '';
+  return token ? `${base}?auth=${encodeURIComponent(token)}` : base;
+}
 
     function updateSyncBadge() {
       const dot = document.getElementById('syncStatusDot');
