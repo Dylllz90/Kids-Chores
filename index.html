@@ -2417,7 +2417,7 @@ list.push(newItem);
       if (document.hidden) return;
       if (cloudCfg.status === 'syncing') return;
       const now = Date.now();
-      if (now - lastAutoPullAt < 15000) return;
+      if (now - lastAutoPullAt < 7000) return;
       lastAutoPullAt = now;
       await pullFromCloud(true);
     }
@@ -2430,7 +2430,7 @@ list.push(newItem);
     });
     setInterval(() => {
       smartAutoPull();
-    }, 30000);
+    }, 8000);
   </script>
 </body>
 </html>
