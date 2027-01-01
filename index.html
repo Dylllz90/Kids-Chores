@@ -1044,7 +1044,11 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
       cloudCfg.status = 'syncing';
       updateSyncBadge();
       try {
-        const payload = { ...state, updatedAt: state.updatedAt || Date.now() };
+        const payload = {
+  ...state,
+  pendingClearedAt: Math.max(Number(state.pendingClearedAt || 0), Number(window.__pendingClearedAt || 0)),
+  updatedAt: state.updatedAt || Date.now()
+};
         const res = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
