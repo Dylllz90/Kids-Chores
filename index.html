@@ -1091,7 +1091,13 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
         }
         const validated = sanitizeAppState(remote);
         if (!validated) throw new Error('Invalid cloud data');
-        state = validated;
+        validated.pending = mergePendingItems(
+  state.pending,
+  validated.pending,
+  window.__clearedPendingIds || []
+);
+state = validated;
+window.state = state;
         saveState({ touchTimestamp: false, scheduleCloud: false });
         cloudCfg.status = 'synced';
         cloudCfg.lastSyncedAt = Date.now();
