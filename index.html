@@ -1107,12 +1107,16 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
   }
 });
 validated.chores = Array.from(choreMap.values());
+        const keepChildId = state.activeChildId || state.selectedChildId || null;
 state = validated;
 window.state = state;
         saveState({ touchTimestamp: false, scheduleCloud: false });
         cloudCfg.status = 'synced';
         cloudCfg.lastSyncedAt = Date.now();
         saveCloudCfg();
+        if (keepChildId && Array.isArray(state.children) && state.children.some(c => c.id === keepChildId)) {
+  state.activeChildId = keepChildId;
+}
         renderAll();
         if (!silent) showToast('Pulled latest data from cloud!', '⬇️', 'bg-indigo-600');
         return validated;
