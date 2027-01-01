@@ -865,11 +865,13 @@ function handleCloudEmailSignOut() {
 
     function saveCloudCfg() {
       localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudCfg));
+      window.cloudCfg = cloudCfg;
     }
 
     function saveState(options = { touchTimestamp: true, scheduleCloud: true }) {
       if (options.touchTimestamp) state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.state = state;
       if (options.scheduleCloud && cloudCfg.enabled && cloudCfg.autoSync) {
         clearTimeout(autoSyncTimer);
         autoSyncTimer = setTimeout(() => {
@@ -2365,6 +2367,8 @@ list.push(newItem);
     }
 
     renderAll();
+    window.state = state;
+    window.cloudCfg = cloudCfg;
     if (cloudCfg.enabled && cloudCfg.dbUrl && cloudCfg.roomId) {
       pullFromCloud(true);
     }
