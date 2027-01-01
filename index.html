@@ -1097,6 +1097,16 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
   validated.pending,
   window.__clearedPendingIds || []
 );
+        const choreMap = new Map();
+(state.chores || []).forEach(c => { if (c && c.id) choreMap.set(c.id, c); });
+(validated.chores || []).forEach(c => {
+  if (!c || !c.id) return;
+  const prev = choreMap.get(c.id);
+  if (!prev || (c.updatedAt || 0) >= (prev.updatedAt || 0)) {
+    choreMap.set(c.id, c);
+  }
+});
+validated.chores = Array.from(choreMap.values());
 state = validated;
 window.state = state;
         saveState({ touchTimestamp: false, scheduleCloud: false });
