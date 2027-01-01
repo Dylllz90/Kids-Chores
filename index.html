@@ -1070,7 +1070,8 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
       }
     }
 let __pullInFlight = null;
-      async function pullFromCloud(silent = false) {
+      
+    async function pullFromCloud(silent = false) {
   if (__pullInFlight) return __pullInFlight;
         __pullInFlight = (async () => {
           const session = await refreshCloudTokenIfNeeded();
@@ -1189,6 +1190,7 @@ window.state = state;
       state = { ...remote, pending: mergedPending, pendingClearedAt: effectiveClearedAt };
       if (prevChildId) state.activeChildId = prevChildId;
       saveState({ touchTimestamp: false, scheduleCloud: false });
+         if ((remote.pending || []).length !== mergedPending.length) await pushToCloud(true);
       cloudCfg.status = 'synced';
       cloudCfg.lastSyncedAt = Date.now();
       saveCloudCfg();
@@ -1196,6 +1198,7 @@ window.state = state;
       showToast('Synced: pulled newer cloud data!', '☁️', 'bg-indigo-600');
     } else {
       await pushToCloud(true);
+         saveState({ touchTimestamp: false, scheduleCloud: false });
       showToast('Synced: pushed local data to cloud!', '☁️', 'bg-emerald-600');
     }
       } catch (e) {
