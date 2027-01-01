@@ -2068,6 +2068,13 @@ renderCategorisationControls();
   const idx = state.pending.findIndex(p => p.id === pendingId);
   if (idx === -1) return;
   const item = state.pending[idx];
+      window.__clearedPendingIds = window.__clearedPendingIds || [];
+if (!window.__clearedPendingIds.includes(pendingId)) {
+  window.__clearedPendingIds.push(pendingId);
+  setTimeout(() => {
+    window.__clearedPendingIds = (window.__clearedPendingIds || []).filter(id => id !== pendingId);
+  }, 15000);
+}
 
   if (item.type === 'share_points') {
     const sender = (state.children || []).find(c => c.id === item.fromChildId);
@@ -2099,6 +2106,13 @@ renderCategorisationControls();
 }
 
     function rejectChore(pendingId) {
+      window.__clearedPendingIds = window.__clearedPendingIds || [];
+if (!window.__clearedPendingIds.includes(pendingId)) {
+  window.__clearedPendingIds.push(pendingId);
+  setTimeout(() => {
+    window.__clearedPendingIds = (window.__clearedPendingIds || []).filter(id => id !== pendingId);
+  }, 15000);
+}
       state.pending = state.pending.filter(p => p.id !== pendingId);
       saveState();
       renderAll();
