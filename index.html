@@ -825,7 +825,7 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
   for (const item of (Array.isArray(localPending) ? localPending : [])) {
     if (!item || !item.id || cleared.has(item.id)) continue;
     const existing = map.get(item.id);
-    if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+    if (!existing || (item.updatedAt || 0) > (existing.updatedAt || 0)) {
       map.set(item.id, item);
     }
   }
@@ -2137,6 +2137,7 @@ if (!window.__clearedPendingIds.includes(pendingId)) {
 }
       state.pending = state.pending.filter(p => p.id !== pendingId);
       saveState();
+      window.__pendingClearedAt = Date.now();
       renderAll();
       showToast('Chore rejected.', '❌', 'bg-slate-700');
     }
