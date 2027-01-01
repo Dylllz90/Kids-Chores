@@ -1085,11 +1085,16 @@ function handleCloudEmailSignOut() {
       }
     }
 
-    async function syncNow() {
-      const endpoint = buildCloudEndpoint(cloudCfg);
+   async function syncNow() {
+      const session = await refreshCloudTokenIfNeeded();
+      let endpoint = buildCloudEndpoint(cloudCfg);
       if (!endpoint) {
         openCloudSyncModal();
         return;
+      }
+      if (session && session.idToken) {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        endpoint = `${endpoint}${sep}auth=${encodeURIComponent(session.idToken)}`;
       }
       cloudCfg.status = 'syncing';
       updateSyncBadge();
@@ -1115,7 +1120,7 @@ function handleCloudEmailSignOut() {
         cloudCfg.status = 'error';
         saveCloudCfg();
         updateSyncBadge();
-        showToast('Sync failed. Local data is safe.', '⚠️', 'bg-rose-600');
+        showToast(`Sync failed (${e.message || e}). Local data is safe.`, '⚠️', 'bg-rose-600');
       }
     }
 
