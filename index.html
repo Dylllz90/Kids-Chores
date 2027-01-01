@@ -1065,8 +1065,10 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
         return false;
       }
     }
-
-    async function pullFromCloud(silent = false) {
+let __pullInFlight = null;
+      async function pullFromCloud(silent = false) {
+  if (__pullInFlight) return __pullInFlight;
+        __pullInFlight = (async () => {
           const session = await refreshCloudTokenIfNeeded();
     const endpoint = session
       ? buildUserCloudUrl(cloudCfg.dbUrl, session.uid, session.idToken)
@@ -1128,8 +1130,15 @@ window.state = state;
         return null;
       }
     }
+} finally {
+      __pullInFlight = null;
+    }
+  })();
 
-   async function syncNow() {
+  return __pullInFlight;
+}
+   
+    async function syncNow() {
       const session = await refreshCloudTokenIfNeeded();
       let endpoint = buildCloudEndpoint(cloudCfg);
       if (!endpoint) {
