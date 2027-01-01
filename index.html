@@ -1098,8 +1098,20 @@ let __pullInFlight = null;
         }
         const validated = sanitizeAppState(remote);
         if (!validated) throw new Error('Invalid cloud data');
+        const remoteClearedAt = Number(remote.pendingClearedAt || 0);
+const localClearedAt = Math.max(
+  Number(state.pendingClearedAt || 0),
+  Number(window.__pendingClearedAt || 0)
+);
+const effectiveClearedAt = Math.max(remoteClearedAt, localClearedAt);
+state.pendingClearedAt = effectiveClearedAt;
+window.__pendingClearedAt = effectiveClearedAt;
+
+const baseLocalPending = (state.pending || []).filter(
+  p => !p || Number(p.updatedAt || p.createdAt || 0) > effectiveClearedAt
+);
         validated.pending = mergePendingItems(
-  state.pending,
+  baseLocalPending,
   validated.pending,
   window.__clearedPendingIds || []
 );
