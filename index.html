@@ -1171,18 +1171,25 @@ window.state = state;
         const remoteRaw = await res.json();
         const remote = remoteRaw ? sanitizeAppState(remoteRaw) : null;
 
-        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
-          state = remote;
-          saveState({ touchTimestamp: false, scheduleCloud: false });
-          cloudCfg.status = 'synced';
-          cloudCfg.lastSyncedAt = Date.now();
-          saveCloudCfg();
-          renderAll();
-          showToast('Synced: pulled newer cloud data!', '🔄', 'bg-indigo-600');
-        } else {
-          await pushToCloud(true);
-          showToast('Synced: pushed local data to cloud!', '🔄', 'bg-emerald-600');
-        }
+       if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+      const prevChildId = state.activeChildId;
+      const mergedPending = mergePendingItems(
+        baseLocalPending,
+        remote.pending || [],
+        window.__clearedPendingIds || []
+      );
+      state = { ...remote, pending: mergedPending };
+      if (prevChildId) state.activeChildId = prevChildId;
+      saveState({ touchTimestamp: false, scheduleCloud: false });
+      cloudCfg.status = 'synced';
+      cloudCfg.lastSyncedAt = Date.now();
+      saveCloudCfg();
+      renderAll();
+      if (!silent) showToast('Synced: pulled newer cloud data!', '☁️', 'bg-indigo-600');
+    } else {
+      await pushToCloud(true);
+      if (!silent) showToast('Synced: pushed local data to cloud!', '☁️', 'bg-emerald-600');
+    }
       } catch (e) {
         cloudCfg.status = 'error';
         saveCloudCfg();
