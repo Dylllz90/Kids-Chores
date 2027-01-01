@@ -1037,7 +1037,7 @@ function handleCloudEmailSignOut() {
         cloudCfg.status = 'error';
         saveCloudCfg();
         updateSyncBadge();
-        if (!silent) showToast('Cloud push failed. Saved locally.', '⚠️', 'bg-rose-600');
+        if (!silent) showToast(`Cloud push failed (${e.message || e}). Saved locally.`, '⚠️', 'bg-rose-600');
         return false;
       }
     }
