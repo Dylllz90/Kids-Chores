@@ -1006,13 +1006,15 @@ function handleCloudEmailSignOut() {
     }
 
     async function pushToCloud(silent = false) {
-          const session = await refreshCloudTokenIfNeeded();
-    const endpoint = session
-      ? buildUserCloudUrl(cloudCfg.dbUrl, session.uid, session.idToken)
-      : buildCloudEndpoint(cloudCfg);
+       const session = await refreshCloudTokenIfNeeded();
+    let endpoint = buildCloudEndpoint(cloudCfg);
     if (!endpoint) {
       if (!silent) showToast('Configure Firebase URL & Room ID first.', '⚠️', 'bg-rose-600');
       return false;
+    }
+    if (session && session.idToken) {
+      const sep = endpoint.includes('?') ? '&' : '?';
+      endpoint = `${endpoint}${sep}auth=${encodeURIComponent(session.idToken)}`;
     }
 
       cloudCfg.status = 'syncing';
