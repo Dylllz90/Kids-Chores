@@ -2368,6 +2368,26 @@ list.push(newItem);
     if (cloudCfg.enabled && cloudCfg.dbUrl && cloudCfg.roomId) {
       pullFromCloud(true);
     }
+    let lastAutoPullAt = 0;
+    async function smartAutoPull() {
+      if (!cloudCfg.enabled || !cloudCfg.dbUrl || !cloudCfg.roomId) return;
+      if (document.hidden) return;
+      if (cloudCfg.status === 'syncing') return;
+      const now = Date.now();
+      if (now - lastAutoPullAt < 15000) return;
+      lastAutoPullAt = now;
+      await pullFromCloud(true);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) smartAutoPull();
+    });
+    window.addEventListener('focus', () => {
+      smartAutoPull();
+    });
+    setInterval(() => {
+      smartAutoPull();
+    }, 30000);
   </script>
 </body>
 </html>
