@@ -67,10 +67,12 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">Home Missions</h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="syncStatusText">Local Only</span>
-            </span>
+            <span id="syncStatusBadge"
+            onclick="openSettingsModal()"
+            class="inline-flex items-center gap-1.5 text-[11px] font-extra-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 cursor-pointer">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="syncStatusText">Signed out</span>
+          </span>
           </div>
           <p id="modeSubtitle" data-i18n="parentModeLockedSub" class="text-xs font-semibold text-slate-500">Kid Mode</p>
         </div>
@@ -971,41 +973,56 @@ function mergePendingItems(localPending, remotePending, clearedIds = []) {
 }
 
     function updateSyncBadge() {
-      const dot = document.getElementById('syncStatusDot');
-      const text = document.getElementById('syncStatusText');
-      const badge = document.getElementById('syncStatusBadge');
-      const summary = document.getElementById('lastSyncedSummary');
-      const quickSyncBtn = document.getElementById('quickSyncBtn');
+  const dot = document.getElementById('syncStatusDot');
+  const text = document.getElementById('syncStatusText');
+  const badge = document.getElementById('syncStatusBadge');
+  const summary = document.getElementById('lastSyncedSummary');
+  const quickSyncBtn = document.getElementById('quickSyncBtn');
 
-      const hasCloud = Boolean(cloudCfg.enabled && cloudCfg.dbUrl && cloudCfg.roomId);
-      if (quickSyncBtn) {
-        quickSyncBtn.classList.toggle('hidden', !(isParentMode && hasCloud));
-      }
+  let session = null;
+  try {
+    const raw = localStorage.getItem(AUTH_SESSION_KEY);
+    session = raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    session = null;
+  }
 
-      if (!hasCloud) {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        text.textContent = 'Local Only';
-        summary.textContent = `Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)} • Local storage active`;
-        return;
-      }
+  const isSignedIn = Boolean(session?.uid && session?.idToken);
+  const hasCloud = Boolean(isSignedIn && cloudCfg.dbUrl);
 
-      if (cloudCfg.status === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
-        text.textContent = 'Syncing...';
-      } else if (cloudCfg.status === 'error') {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        text.textContent = 'Sync Error (Local)';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        text.textContent = `Cloud: ${cloudCfg.roomId}`;
-      }
-      summary.textContent = `Room "${cloudCfg.roomId}" • Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)}`;
+  if (quickSyncBtn) {
+    quickSyncBtn.classList.toggle('hidden', !(isParentMode && hasCloud));
+  }
+
+  if (!isSignedIn) {
+    badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+    dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+    text.textContent = 'Signed out';
+    if (summary) {
+      summary.textContent = `Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)} • Local storage active`;
     }
+    return;
+  }
 
+  if (cloudCfg.status === 'syncing') {
+    badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+    dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+    text.textContent = 'Syncing...';
+  } else if (cloudCfg.status === 'error') {
+    badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+    text.textContent = 'Sync Error (Signed in)';
+  } else {
+    badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+    text.textContent = 'Signed in';
+  }
+
+  if (summary) {
+    summary.textContent = `Last synced: ${formatTimestamp(cloudCfg.lastSyncedAt)}`;
+  }
+}
+    
     function openCloudSyncModal() {
       document.getElementById('cloudDbUrlInput').value = cloudCfg.dbUrl || '';
       document.getElementById('cloudRoomIdInput').value = cloudCfg.roomId || '';
