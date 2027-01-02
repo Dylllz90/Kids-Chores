@@ -354,7 +354,7 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2.5">
-      <button type="button" onclick="closeSettingsModal(); openCloudModal();" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
+      <button type="button" onclick="openModalById('cloudModal')" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
         Sign In / Cloud
       </button>
       <button type="button" onclick="handleCloudEmailSignOut()" class="px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold text-left">
@@ -363,12 +363,12 @@
       <button type="button" onclick="syncNow()" class="px-3.5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-left">
         Sync Now
       </button>
-      <button type="button" onclick="closeSettingsModal(); openChangePinModal();" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
+      <button type="button" onclick="openModalById('pinModal')" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
         Change PIN
       </button>
     </div>
 
-    <button type="button" onclick="closeSettingsModal(); openBackupModal();" class="w-full px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-extrabold text-center">
+    <button type="button" onclick="openModalById('backupModal')" class="w-full px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-extrabold text-center">
       Backup &amp; Restore
     </button>
   </div>
