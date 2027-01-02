@@ -345,6 +345,35 @@
     </div>
   </div>
 
+  <!-- MODAL: Settings -->
+<div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-black text-slate-900">Settings</h3>
+      <button type="button" onclick="closeSettingsModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-bold">✕</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="closeSettingsModal(); openCloudModal();" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
+        Sign In / Cloud
+      </button>
+      <button type="button" onclick="handleCloudEmailSignOut()" class="px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold text-left">
+        Sign Out
+      </button>
+      <button type="button" onclick="syncNow()" class="px-3.5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-left">
+        Sync Now
+      </button>
+      <button type="button" onclick="closeSettingsModal(); openChangePinModal();" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-left">
+        Change PIN
+      </button>
+    </div>
+
+    <button type="button" onclick="closeSettingsModal(); openBackupModal();" class="w-full px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-extrabold text-center">
+      Backup &amp; Restore
+    </button>
+  </div>
+</div>
+
   <!-- MODAL: Parent PIN Entry -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl animate-pop space-y-4 text-center">
@@ -2227,6 +2256,25 @@ if (!window.__clearedPendingIds.includes(pendingId)) {
     // ==========================================
     // 6. PARENT MODE & VERIFIED PIN CHANGE
     // ==========================================
+    function openSettingsModal() {
+  document.getElementById('settingsModal')?.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeSettingsModal() {
+  document.getElementById('settingsModal')?.classList.add('hidden');
+}
+
+function openModalById(id) {
+  closeSettingsModal();
+  const el = document.getElementById(id);
+  if (!el) {
+    showToast('Modal belum disambung: ' + id, '⚠️', 'bg-amber-600');
+    return;
+  }
+  el.classList.remove('hidden');
+}
+    
     function handleParentModeClick() {
       if (isParentMode) return lockParentMode();
       document.getElementById('pinInput').value = '';
