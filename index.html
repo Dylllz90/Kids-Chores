@@ -790,9 +790,19 @@ async function handleCloudEmailSignIn() {
 }
 
 function handleCloudEmailSignOut() {
+  const role = localStorage.getItem('home_missions_device_role_v1');
+  if (role === 'kid') {
+    const saved = JSON.parse(localStorage.getItem('home_missions_en_v2') || '{}');
+    const expectedPin = String(saved.pin || state?.pin || '323399');
+    const inputPin = prompt('Masukkan PIN Parent untuk Sign Out:');
+    if (inputPin !== expectedPin) {
+      showToast('PIN salah. Sign Out dibatalkan.', '🔒', 'bg-rose-600');
+      return;
+    }
+  }
   localStorage.removeItem(AUTH_SESSION_KEY);
   updateCloudAuthUI();
-  showToast('Signed out', 'ℹ️', 'bg-slate-700');
+  showToast('Signed out.', '👋', 'bg-slate-700');
 }
 
     let state = loadState();
