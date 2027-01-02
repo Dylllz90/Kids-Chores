@@ -1152,16 +1152,15 @@ window.state = state;
   return __pullInFlight;
 }
    
-    async function syncNow() {
+   async function syncNow() {
       const session = await refreshCloudTokenIfNeeded();
-      let endpoint = buildCloudEndpoint(cloudCfg);
+      let endpoint = null;
+      if (session?.uid && session?.idToken) {
+        endpoint = buildUserCloudUrl(cloudCfg.dbUrl, session.uid, session.idToken);
+      }
       if (!endpoint) {
         openCloudSyncModal();
         return;
-      }
-      if (session && session.idToken) {
-        const sep = endpoint.includes('?') ? '&' : '?';
-        endpoint = `${endpoint}${sep}auth=${encodeURIComponent(session.idToken)}`;
       }
       cloudCfg.status = 'syncing';
       updateSyncBadge();
@@ -1197,7 +1196,11 @@ window.state = state;
       showToast('Synced: pulled newer cloud data!', '☁️', 'bg-indigo-600');
     } else {
       await pushToCloud(true);
-         saveState({ touchTimestamp: false, scheduleCloud: false });
+      saveState({ touchTimestamp: false, scheduleCloud: false });
+      cloudCfg.status = 'synced';
+      cloudCfg.lastSyncedAt = Date.now();
+      saveCloudCfg();
+      updateSyncBadge();
       showToast('Synced: pushed local data to cloud!', '☁️', 'bg-emerald-600');
     }
       } catch (e) {
