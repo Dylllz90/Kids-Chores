@@ -763,7 +763,7 @@ async function refreshCloudTokenIfNeeded() {
 
 function buildUserCloudUrl(dbUrl, uid, idToken) {
   const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
-  return `${cleanUrl}/users/${encodeURIComponent(uid)}/home_missions.json?auth=${encodeURIComponent(idToken)}`;
+  return `${cleanUrl}/families/${encodeURIComponent(uid)}.json?auth=${encodeURIComponent(idToken)}`;
 }
 function updateCloudAuthUI() {
   const el = document.getElementById('cloudAuthStatus');
